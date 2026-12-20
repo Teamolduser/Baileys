@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-page="voip">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoIP — Anya Baileys</title>
+<meta name="description" content="Call signalling, diagnostics and call timelines.">
+<meta property="og:title" content="VoIP — Anya Baileys">
+<meta property="og:description" content="Call signalling, diagnostics and call timelines.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html" class="active">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#unified-voip-api">Unified VoIP API</a><a href="#voip-diagnostics-and-call-timelines">VoIP diagnostics and call timelines</a></nav>
+    
+    <article class="prose"><h2 id="unified-voip-api">Unified VoIP API<a class="anchor" href="#unified-voip-api" aria-label="link">#</a></h2>
+<p>Anya and Elaina call features are exposed through <strong>one <code>voip</code> client</strong>. No engine-selection option is required: the method you invoke automatically selects the internal signaling engine. The merged implementation in <code>src/Voip/</code> is the only VoIP source in this tree.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import makeWASocket from '@teamolduser/khichdi'
+
+const sock = makeWASocket({ auth: state })
+const voip = await sock.makeVoipClient()
+
+// Anya multi-call API
+const call = await voip.initiateCall('15551234567', {
+  audioSource: './audio.mp3',
+  durationMs: 60_000
+})
+const activeCalls = await voip.getActiveCalls()
+
+// Elaina media/group-call API is available on the same client.
+// First end the previous call before switching internal signaling engines.
+// const mediaCall = await voip.call('15551234567', { audioSource: './audio.mp3' })
+// mediaCall.enqueue('./next-track.mp3')
+
+// Alternative: import { makeVoipClient } and use the top-level factory:
+// const socketVoip = await makeVoipClient(sock)</code></pre></div>
+<p>The same client exposes <code>initiateCall()</code>, <code>initiateCalls()</code>, <code>callMany()</code>, <code>acceptCall()</code>, <code>rejectCall()</code>, <code>call()</code>, <code>callGroup()</code>, <code>joinGroupCall()</code>, <code>getActiveCalls()</code>, <code>getCall()</code>, <code>getActiveCallCount()</code>, <code>endCall()</code>, <code>endAllCalls()</code>, <code>setOptions()</code>, <code>resetCallState()</code>, and <code>disconnect()</code>. The call object includes methods appropriate to the call-creation API: Anya calls expose incoming-call lifecycle and video controls; Elaina calls expose audio/video playlists and screen-sharing controls.</p>
+<p><strong>Safety note:</strong> Both original engines own WhatsApp signaling state, so they cannot safely manage active calls at the same time on one socket. The unified client switches automatically only when the previous engine has no active calls; it throws a clear error if a switch is attempted while a call is active. Do not start direct <code>sock.initiateCall()</code> calls while an Elaina media call is active. See the complete VoIP API guide.</p>
+<h2 id="voip-diagnostics-and-call-timelines">VoIP diagnostics and call timelines<a class="anchor" href="#voip-diagnostics-and-call-timelines" aria-label="link">#</a></h2>
+<p>Ported from innovatorssoft/baileys. One shared instance records a bounded per-call timeline and redacts anything that looks like key material before it reaches a log line.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { voipDiagnostics, VoipDiagnostics, sanitizeJid, summarizeNode } from '@teamolduser/khichdi'
+
+// one shared instance; pass your pino logger so lines go wherever the rest of your logs go
+voipDiagnostics.setLogger(logger)
+voipDiagnostics.setDiagnosticMode(true)   // elevates debug -&gt; info in production
+
+voipDiagnostics.log({
+    component: 'Signaling',
+    event: 'offer_received',
+    callId,
+    jid: peerJid,
+    data: { retry: 2, enc: 'never logged' }   // enc comes out as [REDACTED]
+})
+
+// reconstruct a failed call
+console.log(voipDiagnostics.formatTimeline(callId))</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th>Export</th><th>What it does</th></tr></thead><tbody><tr><td><code>voipDiagnostics</code></td><td>shared <code>VoipDiagnostics</code> instance (one per process, across module copies)</td></tr><tr><td><code>new VoipDiagnostics(logger, { diagnostic, logFile })</code></td><td>your own instance; <code>logFile</code> is opt-in — nothing is written to disk unless you name a file</td></tr><tr><td><code>CallTimelineStore</code></td><td>the bounded timeline on its own (<code>maxEntriesPerCall</code>, <code>maxCalls</code>, <code>ttlMs</code>)</td></tr><tr><td><code>sanitizeJid</code> / <code>summarizeAttrs</code> / <code>summarizeNode</code></td><td>redaction helpers, usable in your own logging</td></tr></tbody></table></div>
+<p><code>CallSession</code> is the innovatorssoft name for the call object this package exposes as <code>ActiveCall</code>; both names are exported from the package root.</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

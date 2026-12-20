@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-page="builder">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MessageBuilder — Anya Baileys</title>
+<meta name="description" content="Interactive messages: buttons, lists, carousels and AIRich rich responses.">
+<meta property="og:title" content="MessageBuilder — Anya Baileys">
+<meta property="og:description" content="Interactive messages: buttons, lists, carousels and AIRich rich responses.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html" class="active">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#imports">Imports</a><a href="#build-an-interactive-button-message">Build an interactive button message</a><a href="#static-helper-attachment">Static helper attachment</a><a href="#main-builder-families">Main builder families</a><a href="#compatibility-notes">Compatibility notes</a><a href="#access-paths">Access paths</a></nav>
+    
+    <article class="prose"><h1 id="messagebuilder-and-static-helpers">MessageBuilder and static helpers<a class="anchor" href="#messagebuilder-and-static-helpers" aria-label="link">#</a></h1>
+<p>Anya includes the ported MessageBuilder module under <code>src/ported/MessageBuilder/</code>. The public entry point remains the existing <code>src/ported/index.ts</code> barrel, which is re-exported from the package root. The internal folder is not intended to be imported as a separate package entry point.</p>
+<h2 id="imports">Imports<a class="anchor" href="#imports" aria-label="link">#</a></h2>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import {
+  MessageBuilder,
+  MB,
+  Button,
+  ButtonV2,
+  AIRich,
+  AIRichCarousel,
+  Toolkit,
+  MESSAGE_BUILDER_VERSION,
+  mapSection
+} from '@teamolduser/khichdi'</code></pre></div>
+<p><code>MB</code> is an alias of <code>MessageBuilder</code>. The builder classes are available as named exports and through the <code>MessageBuilder</code>/<code>MB</code> namespace object.</p>
+<h2 id="build-an-interactive-button-message">Build an interactive button message<a class="anchor" href="#build-an-interactive-button-message" aria-label="link">#</a></h2>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const message = new Button(sock)
+  .setTitle('Anya Menu')
+  .setBody('Choose an action')
+  .setFooter('Powered by Anya')
+  .addReply('Say hello', 'hello')
+
+await message.send('14155550123@s.whatsapp.net')</code></pre></div>
+<p>Builder methods can differ by builder type. Consult the method declarations/source for the exact methods available in your installed revision. Use <code>.build(jid)</code> when the builder supports building a payload without sending it, and <code>.send(jid)</code> when you want it sent directly.</p>
+<h2 id="static-helper-attachment">Static helper attachment<a class="anchor" href="#static-helper-attachment" aria-label="link">#</a></h2>
+<p>Anya registers helper functions from the MessageBuilder extras, Meta AI, bot-signature, native-flow, and message-helper modules onto the relevant static containers at runtime. The registration is performed internally by <code>src/ported/MessageBuilder/attach-static-helpers.ts</code>; it does not require a second public import.</p>
+<p>For example, helpers such as <code>mapSection</code> can be called through the attached namespace:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const map = MB.mapSection({ items: [], queryStatus: 'FETCHED' })
+const sameMap = MessageBuilder.mapSection({ items: [], queryStatus: 'FETCHED' })</code></pre></div>
+<p>The helper is also available as a named package export where exported by the barrel. Prefer named imports for code that does not specifically need Elaina-style static access. Static registration preserves existing class members and does not overwrite an existing property with the same name.</p>
+<h2 id="main-builder-families">Main builder families<a class="anchor" href="#main-builder-families" aria-label="link">#</a></h2>
+<ul><li><code>Button</code> and <code>ButtonV2</code> — interactive native-flow buttons.</li><li><code>AIRichCarousel</code> — carousel-style AI-rich sections. The Elaina name <code>Carousel</code> is <strong><code>CarouselV2</code></strong> in this package (the bare name <code>Carousel</code> is not exported); <code>CarouselV2</code>, <code>AIRichCarouselV2</code> and <code>MB.Carousel</code> are the same class. See <a href="../elaina-interactive-apis-v2.md">Elaina-derived names and the V2 aliases</a>.</li><li><code>AIRich</code> — AI-rich response payloads and sections. It also offers <code>addHtmlCard</code>, <code>addSelectableText</code>, <code>addQuiz</code>, <code>addComparisonTable</code> and <code>addSports</code> (from elaina commit <code>f025122</code>); see the README for the arguments.</li><li><code>Toolkit</code> — helper utilities exposed by the ported builder module.</li><li><code>MessageBuilder</code> / <code>MB</code> — namespace-style access to the builder classes and registered helpers.</li></ul>
+<h2 id="compatibility-notes">Compatibility notes<a class="anchor" href="#compatibility-notes" aria-label="link">#</a></h2>
+<p>WhatsApp's interactive payloads are protocol-sensitive and some renderers are client-specific. A successfully built payload does not guarantee every button or AI-rich primitive will render on every WhatsApp client. Validate your target devices and keep regression tests around helper calls used by your application.</p>
+<h2 id="access-paths">Access paths<a class="anchor" href="#access-paths" aria-label="link">#</a></h2>
+<p>The global <code>MB</code> works as in elaina-baileys: <code>new MB.AIRich(sock)</code> / <code>new AIRich(sock)</code> take the socket as the first argument.</p>
+<p>The socket also carries bound versions, so no <code>sock</code> argument is needed there:</p>
+<ul><li><code>new sock.AIRich()</code> / <code>sock.MB.AIRich</code> (also <code>Button</code>, <code>ButtonV2</code>, <code>Carousel</code>): bound to that socket.</li><li><code>sock.MB.sendA2UI(jid, components, options)</code> and the other <code>send*</code> helpers: <code>sock.MB</code> adds the socket.</li></ul></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-page="messagebuilder">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MessageBuilder and AIRich — Anya Baileys</title>
+<meta name="description" content="Buttons, carousels, rich responses and bot signatures.">
+<meta property="og:title" content="MessageBuilder and AIRich — Anya Baileys">
+<meta property="og:description" content="Buttons, carousels, rich responses and bot signatures.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html" class="active">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#messagebuilder-airich">MessageBuilder / AIRich</a></nav>
+    
+    <article class="prose"><h2 id="messagebuilder-airich">MessageBuilder / AIRich<a class="anchor" href="#messagebuilder-airich" aria-label="link">#</a></h2>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { MB, MessageBuilder, AIRich, Button, sendA2UI, sendHtmlApp, sendAIRichMessage, readRichMessage, verifyRichResponseSignature, forwardRichResponse } from '@teamolduser/khichdi'
+
+await new Button(sock).setTitle('Menu').addReply('Ping', 'ping').send(jid)
+
+const rich = new AIRich(sock)
+rich.addText('*Report*')
+rich.addSection(MB.dividerSection())
+rich.addSection(MB.taskSection({ taskId: 'job-1', title: 'Rendering', status: MB.TaskStatus.RUNNING }))
+await rich.send(jid)
+
+await sendHtmlApp(sock, jid, '&lt;h1&gt;Hello&lt;/h1&gt;', { title: 'Mini app' })
+
+// Elaina-compatible static helper attachment: helpers are available on MB/MessageBuilder.
+const map = MB.mapSection({ items: [], queryStatus: 'FETCHED' })
+const divider = MessageBuilder.dividerSection()
+
+// Inspect/verify a received signed AI rich response before forwarding it.
+const parsedRich = readRichMessage(incomingMessage)
+const signature = verifyRichResponseSignature(incomingMessage) // { status: 'passed' } or { status: 'failed', reason }
+if (parsedRich &amp;&amp; signature.status === 'passed') {
+  await forwardRichResponse(sock, jid, incomingMessage)
+}</code></pre></div>
+<ul><li>The builder covers tables, code, A2UI cards, HTML mini apps, embedded screens and Meta AI sections (sports, places, quiz, search, ...).</li><li>The Elaina name <code>Carousel</code> is <strong><code>CarouselV2</code></strong> here (the bare name <code>Carousel</code> is already a message type, so it is not exported). <code>CarouselV2</code>, <code>AIRichCarousel</code>, <code>AIRichCarouselV2</code> and <code>MB.Carousel</code> are all the same class .</li><li>The builder is <strong>licensed separately by its author</strong> - keep the watermark in <code>src/Extras/MessageBuilder/index.ts</code> and keep the original watermark and license header in that file.</li></ul>
+<h3 id="airich-widgets-addhtmlcard-addselectabletext-addquiz-addcomparisontable-addsports">AIRich widgets (<code>addHtmlCard</code>, <code>addSelectableText</code>, <code>addQuiz</code>, <code>addComparisonTable</code>, <code>addSports</code>)<a class="anchor" href="#airich-widgets-addhtmlcard-addselectabletext-addquiz-addcomparisontable-addsports" aria-label="link">#</a></h3>
+<p>Added from elaina-baileys commit <code>f025122</code> (&quot;add the new 2.26.39.3 primitives to MessageBuilder&quot;). Elaina dropped these five methods again in its 15-oct build; they are kept here. They live in <code>src/Extras/MessageBuilder</code> next to the other <code>add*</code> helpers, each returns the builder, and each also exists as an <code>...V2</code> alias (<code>addQuizV2</code>, ...). They are experimental, so check that your target clients draw them.</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { AIRich } from '@teamolduser/khichdi'
+import makeWASocket, { useMultiFileAuthState } from '@teamolduser/khichdi'
+
+const { state, saveCreds } = await useMultiFileAuthState('./session')
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)
+
+// Send once the connection is open (connection.update -&gt; connection === 'open').
+const jid = '6281234567890@s.whatsapp.net'
+
+await new AIRich(sock)
+    .setTitle('Widgets')
+    .addHtmlCard('&lt;h1&gt;Hello&lt;/h1&gt;', { width: 320, height: 160 })          // GenAIHtmlCardPrimitive
+    .addSelectableText('Select me', { selectionId: 'sel-1' })              // GenAISelectableTextPrimitive
+    .addQuiz('2 + 2?', ['3', { text: '4', correct: true }], { explanation: 'Basic maths' })
+    .addComparisonTable(['Feature', 'A', 'B'], [['Speed', 'fast', 'slow']], { highlightLabel: 'A' })
+    .addSports([{ home: 'A', away: 'B' }, { home: 'C', away: 'D' }], { league: 'NBA' })
+    .send(jid)</code></pre></div>
+<p>The global <code>MB</code> works exactly as in elaina-baileys: the builders take the socket as their first argument (<code>new MB.AIRich(sock)</code>). On top of that, the socket carries bound versions that add <code>sock</code> for you:</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { AIRich, MB } from '@teamolduser/khichdi'
+
+new MB.AIRich(sock)           // 1. as in elaina-baileys: socket as the first argument
+new AIRich(sock)              // 2. named import, same thing
+new sock.AIRich()             // 3. bound to this socket, no sock argument
+sock.MB.AIRich                // 4. same class through sock.MB; sock.MB.sendA2UI(jid, ...) etc. also take no sock</code></pre></div>
+<p><code>sock.MB</code> is <code>MB</code> with the builder classes (<code>AIRich</code>, <code>Button</code>, <code>ButtonV2</code>, <code>Carousel</code>) and the <code>send*</code> helpers (<code>sendA2UI</code>, <code>sendA2UIBloks</code>, <code>sendAIRichMessage</code>, ...) bound to that socket; every other member is passed through unchanged. The global <code>MB.sendA2UI(sock, jid, ...)</code> keeps its <code>sock</code> argument.</p>
+<div class="table-scroll"><table><thead><tr><th>Method</th><th>Arguments</th><th>Notes</th></tr></thead><tbody><tr><td><code>addHtmlCard(html, opts)</code></td><td><code>opts</code>: <code>mimeType</code> (<code>text/html</code>), <code>width</code> (300), <code>height</code> (200), <code>cardType</code>, <code>sandbox</code></td><td><code>html</code> must be a string</td></tr><tr><td><code>addSelectableText(text, opts)</code></td><td><code>opts</code>: <code>selectionId</code></td><td>the text is also sent as the plain submessage</td></tr><tr><td><code>addQuiz(question, options, opts)</code></td><td><code>options</code>: non-empty array of strings or <code>{ text, correct }</code>; <code>opts</code>: <code>explanation</code></td><td>a string option counts as a wrong answer</td></tr><tr><td><code>addComparisonTable(columns, rows, opts)</code></td><td><code>rows</code>: arrays (wrapped into <code>{ cells }</code>) or row objects; <code>opts</code>: <code>highlightLabel</code></td><td></td></tr><tr><td><code>addSports(games, opts)</code></td><td><code>games</code>: one game or an array; <code>opts</code>: <code>league</code> (default for each game)</td><td>one game uses the <code>Single</code> layout, several use <code>HScroll</code></td></tr></tbody></table></div>
+<p>All five accept <code>{ id, replace, insertAt }</code> like the other <code>add*</code> methods, and throw a <code>TypeError</code> for invalid input. A runnable version is in <code>assets/examples/airich_widgets.js</code>.</p>
+<h3 id="elaina-sync-notes-30-sep-to-21-oct">Elaina sync notes (30-sep to 21-oct)<a class="anchor" href="#elaina-sync-notes-30-sep-to-21-oct" aria-label="link">#</a></h3>
+<ul><li>Default WhatsApp Web version was <code>2.3000.1050764678</code> here (now <code>2.3000.1051456098</code>; <code>src/Defaults/index.ts</code>, <code>src/Utils/generics.ts</code>, <code>src/Defaults/baileys-version.json</code>, <code>WAProto/WAProto.proto</code> header).</li><li>Carousel biz node: <code>shouldIncludeBizBinaryNode</code> only returns <code>true</code> for a carousel when at least one card holds a native flow message, and <code>getBizBinaryNode</code> falls back to the mixed native-flow node when only a later card carries the buttons.</li><li>Interactive message headers (<code>generateWAMessageContent</code>) and <code>AIRich</code> headers no longer send an empty <code>title</code> / <code>subtitle</code> (<code>headerText</code> in <code>src/Utils/messages.ts</code>).</li><li>WAProto additions from the 21-oct build: <code>Conversation.acp2HistoryWithheld</code>, <code>DeviceCapabilities.hostWriteMutationSupport</code>, <code>HistorySync.favoriteStickers</code> / <code>omittedConversations</code> / <code>omittedConversationsProvided</code>, <code>Message.instantImageMessage</code>, <code>MsgOpaqueData.musicData</code>, <code>PollAdditionalMetadata.originalOptions</code>, <code>SyncActionValue.communityNestingStateAction</code> / <code>sharedDeviceSecretAction</code>, <code>WebMessageInfo.eventInviteAdditionalMetadata</code>, plus the types <code>RecoverableHistoryConversation</code>, <code>EventInviteAdditionalMetadata</code>, <code>HostWriteMutationSupport</code>, <code>MusicData</code>, <code>CommunityNestingStateAction</code> and <code>SharedDeviceSecretAction</code>. <code>Message.requestLocationMessage</code> (136) / <code>requestLocationUpdateMessage</code> (138) are included too, but elaina references their message types without ever defining them, so here <code>Message.RequestLocationMessage</code> and <code>Message.RequestLocationUpdateMessage</code> are empty placeholder messages: they encode and decode, and any real contents WhatsApp sends are kept as unknown fields until the real definitions are known. The generated <code>WAProto/index.js</code> / <code>index.d.ts</code> were patched by hand for these additions; <code>yarn gen:protobuf</code> regenerates them from <code>WAProto/WAProto.proto</code>.</li><li><code>BotModeSelectionMetadata.BotUserSelectionMode</code> uses the latest names <code>DEFAULT_MODE</code> (0) and <code>THINK_HARD_MODE</code> (1) in <code>WAProto/index.js</code>, <code>index.d.ts</code>, <code>WAProto.proto</code> and the <code>BotMetadata</code> sub-proto (they were <code>UNKNOWN_MODE</code> / <code>REASONING_MODE</code>).</li><li><code>assets/examples/waproto_additions.js</code> round-trips the new WAProto fields locally (no WhatsApp connection) and prints the default WhatsApp Web version, which is a quick check after <code>yarn build</code>.</li><li><code>libsignal</code> stays on <code>@teamolduser/libsignal@1.0.1</code>; elaina's switch to the registry <code>libsignal@^6.0.0</code> was not adopted.</li><li><code>.github/workflows/auto-update.yml</code> follows elaina's 21-oct flow (manual runs publish only with <code>publish: true</code>) but uses yarn, <code>yarn update:version</code>, and this package name; the proto refresh stays in <code>update-proto.yml</code>.</li><li><code>sock.MB</code> and <code>sock.AIRich</code> are attached to the socket (<code>src/Extras/socket.ts</code>) and bound to it, so they need no <code>sock</code> argument. The global <code>MB</code> is unchanged from elaina-baileys (<code>new MB.AIRich(sock)</code>).</li><li>ffmpeg: VoIP audio/video feeders and media conversion now spawn the bundled <code>ffmpeg-static</code> binary when it exists (<code>src/Utils/ffmpeg-path.ts</code>), and fall back to <code>ffmpeg</code> on PATH. <code>package.json</code> allows only the <code>ffmpeg-static</code> install script to run (<code>dependenciesMeta</code>), so <code>yarn install</code> downloads its binary even when Yarn disables dependency build scripts by default. If it was installed before this change, run <code>yarn rebuild ffmpeg-static</code> once; no system ffmpeg or PATH change is needed.</li><li>Comparison against elaina-baileys 1.4.7 (exports, socket methods and behaviour): every socket method and export of elaina exists here (only <code>Carousel</code> is named <code>CarouselV2</code>, see above). Differences that were found and fixed: <code>sock.fetchNewChatMessageCap()</code> now sends the real query type <code>INDIVIDUAL_NEW_CHAT_THREAD</code> with id <code>27910975521856601</code> and returns the parsed object (<code>status</code>, <code>capped</code>, <code>warned</code>, <code>unlimited</code>, <code>remaining</code>, ...; see Account health signals); <code>normalizeMessageContent</code> unwraps all 32 <code>FUTURE_PROOF_MESSAGE_KEYS</code> instead of 11; a <code>quoted</code> message without readable content is sent without the quote (with a warning) instead of throwing; <code>requestPairingCode</code> validates the phone number format and strips punctuation; the <code>wa:update</code>, <code>wa:diff</code>, <code>audit:apk</code>, <code>verify:proto</code>, <code>verify:mex</code>, <code>fetch:bundle</code>, <code>check:proto</code>, <code>sync:proto</code>, <code>test:pairing</code> and <code>proto:update</code> npm scripts are wired and adapted to the TypeScript layout .</li><li>Also taken from elaina 1.4.7: the persisted-query ids and paths of the core newsletter operations in <code>src/Types/Mex.ts</code> (<code>CREATE</code>, <code>METADATA</code>, <code>SUBSCRIBERS</code>/<code>FOLLOWERS</code>, <code>SUBSCRIBED</code>, <code>ADMIN_COUNT</code>, <code>CHANGE_OWNER</code>, <code>DEMOTE</code> and the <code>xwa2_newsletter_admin_demote</code> path) together with their call shapes: <code>newsletterSubscribers()</code> now returns the follower list (the count is <code>subscribers</code> of <code>newsletterMetadata()</code>), <code>newsletterMetadata()</code> and <code>newsletterSubscribed()</code> take the optional switches, <code>newsletterMute()</code> / <code>newsletterUnmute()</code> go through the user setting, and <code>newsletterUpdate()</code> no longer overwrites an update's own <code>settings</code> with <code>null</code>. <code>requestPairingCode</code> rejects an answer that carries no <code>link_code_pairing_ref</code> (&quot;accepted without registering it&quot;) instead of saving <code>creds.me</code>; the pairing tests' server replies now include that reference like the real server's. Ack error <code>475</code> raises <code>message-capping.update</code>; <code>NACK_REASONS</code> gained <code>StaleGroupAddressingMode</code> (421) and <code>NewChatMessagesCapped</code> (475); 1:1 messages that carry a message secret get the recipient <code>deviceListMetadata</code>; <code>executeWMexQuery</code> errors name the query and carry the variables that were sent; <code>isValidUsername</code> / <code>validateUsername</code> follow WhatsApp's real username rules (3-35 characters, <code>_</code> allowed at the edges, at least one letter, no leading/trailing/double <code>.</code>, no reserved words or domain endings).</li><li>Kept as Anya's own, because it is the better of the two: <code>fetchLatestBaileysVersion</code> (live version from wppconnect with a fallback, where elaina reads its own repository's <code>Defaults/index.js</code> by line number), <code>makeNewsletterStatus*</code> (thin aliases of one shared <code>makeNewsletterStatusExtras</code>), <code>useMongoAuthState</code> next to elaina's <code>useMongoAuthState2</code>, and <code>downloadMediaMessage</code>'s handling of Boom status codes. Whether the newsletter ids above are still served can be checked at any time with <code>npm run verify:mex</code>.</li><li>Tests: <code>src/__tests__/Extras/airich-widgets.test.ts</code> and the extra cases in <code>src/__tests__/binary/carousel-biz-node.test.ts</code>.</li></ul>
+<h3 id="a2ui-cards-and-airichmessage">A2UI cards and AIRichMessage<a class="anchor" href="#a2ui-cards-and-airichmessage" aria-label="link">#</a></h3>
+<p>Synced from the elaina-baileys 15-oct / 21-oct docs. The render notes below are elaina's findings from testing against real clients; they have not been re-verified for this package.</p>
+<p>There are two A2UI payload shapes, and the difference matters:</p>
+<div class="table-scroll"><table><thead><tr><th>Shape</th><th><code>data</code> content</th><th>Evidence</th></tr></thead><tbody><tr><td>Ready-made element</td><td><code>{&quot;type&quot;:&quot;info_card&quot;, ...}</code> and <code>{&quot;type&quot;:&quot;list_card&quot;, ...}</code></td><td>Android knows exactly these two kinds, and WA Web's <code>a2ui_supported_elements</code> AB prop lists <code>&quot;info_card, list_card&quot;</code></td></tr><tr><td><code>createSurface</code> tree</td><td><code>{version, createSurface:{surfaceId, root, components}}</code></td><td>WA Web debug fixture; the renderer is lazy-loaded, so it is not verified from the bundle</td></tr></tbody></table></div>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { MB } from '@teamolduser/khichdi'
+import makeWASocket, { useMultiFileAuthState } from '@teamolduser/khichdi'
+
+const { state, saveCreds } = await useMultiFileAuthState('./session')
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)
+
+// Send once the connection is open (connection.update -&gt; connection === 'open').
+const jid = '6281234567890@s.whatsapp.net'
+
+// Ready-made element: the safest path, because Android only draws info_card and list_card.
+await MB.sendA2UI(sock, jid, [], {
+    type: 'im_a2ui',
+    uuid: crypto.randomUUID(),
+    fallback: 'MENU\nPick a category below.',
+    data: MB.a2uiInfoCard({ title: 'MENU', body: 'Pick a category below.' })
+})
+
+// Same components tree through a rich response (AIRich + bloksSection).
+await MB.sendA2UIBloks(sock, jid, [
+    MB.a2uiColumn('root', ['img', 't1']),
+    MB.a2uiImage('img', 'https://example.com/cover.jpg'),
+    MB.a2uiText('t1', 'Hello')
+], { uuid: crypto.randomUUID() })</code></pre></div>
+<ul><li><code>a2uiInfoCard</code> / <code>a2uiListCard</code> build the element objects; <code>sendA2UI</code> and <code>sendA2UIBloks</code> both accept any element through <code>data</code>.</li><li><code>sendA2UIBloks</code> takes the same <code>components</code> tree as <code>sendA2UI</code> (raw <code>data</code> objects included). <code>buildA2UISection(components, options)</code> returns just the section if you want to assemble an <code>AIRich</code> yourself.</li><li><code>a2uiSurface</code> writes <code>root</code> and no longer adds <code>catalogId</code> / <code>sendDataModel</code> unless you pass them. When no <code>fallback</code> is given, <code>a2uiFallback</code> derives one from the card text.</li></ul>
+<div class="alert alert-warning"><span class="alert-label">warning</span><p>Per elaina's testing, <strong>a regular account cannot get an A2UI card drawn</strong>, and this is not a payload bug. <code>sendA2UI</code> only shows the <code>fallback</code> text, and <code>sendA2UIBloks</code> shows an empty bubble. The WA Web client gates both: <code>bloksWidget</code> cards need <code>im_a2ui_require_bot_attribution</code> (default true) to be off or the message to be a 1P biz-bot message, and <code>WebMessageInfo.is1PBizBotMessage</code> is set by the server, so a sender cannot fill it. <code>FOABloksPrimitive</code> needs the <code>foABloksNodeRenderer</code>, which is only enabled behind a gatekeeper. Treat both helpers as tools to verify the payload shape, not as a way to get a rendered card out of a normal account.</p></div>
+<p><code>AIRichMessage</code> builds a full rich response, including the submessages and forwarding context the official generator stamps (<code>WAWebGenerateRichResponseMessageProto</code>). <code>sendAIRichMessage(sock, jid, options)</code> accepts <code>sections</code>, <code>text</code>, <code>nativeFlow</code> and <code>submessages</code> together:</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>await MB.sendAIRichMessage(sock, jid, {
+    text: 'Hello from AIRichMessage',
+    submessages: [
+        MB.AIRichMessage.inlineImage({ previewUrl: 'https://x/y.jpg', highResUrl: 'https://x/y-hi.jpg' }),
+        MB.AIRichMessage.table({ rows: [{ items: ['Price', '10'], isHeading: true }] })
+    ]
+})</code></pre></div>
+<ul><li><code>AIRichMessage.text</code>, <code>inlineImage</code>, <code>table</code> and <code>contentItems</code> are submessage factories; <code>AIRichMessage.textSection</code> and <code>nativeFlowSection</code> are section factories. <code>AIRichMessage.submessage(kind, payload)</code> picks a factory from <code>AI_RICH_SUBMESSAGE_KINDS</code> (<code>text</code>, <code>inline_image</code>, <code>table</code>, <code>content_items</code>).</li><li>The forwarding context set by <code>AIRich.build</code> includes <code>botMessageSharingInfo</code> with <code>botEntryPointOrigin: 31</code> (<code>META_AI_FORWARD</code>) and a <code>forwardScore</code> equal to <code>forwardingScore</code>; both can be turned off with the <code>messageSharing</code> / <code>forwarded</code> options.</li><li><code>AIRich.addSubmessage</code> works without a section, so a submessage can be attached to a message whose sections are empty.</li><li><code>FOABloksPrimitive</code> now has a factory, <code>bloksSection</code>.</li></ul>
+<h3 id="button-label-and-payload-forms">Button label and payload forms<a class="anchor" href="#button-label-and-payload-forms" aria-label="link">#</a></h3>
+<p>All forms below produce the same wire payload. The display-text aliases <code>display_text</code>, <code>text</code>, <code>displayText</code>, <code>displaytext</code> and <code>buttonText</code> (string or <code>{ displayText }</code>) are accepted, and an already serialized <code>buttonParamsJson</code> string is kept byte-for-byte.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>// Native flow button builder (interactiveMessage)
+new Button(sock)
+  .addButton('quick_reply', { text: 'Hi', id: '1' })                    // -&gt; { text: 'Hi', id: '1', display_text: 'Hi' }
+  .addButton('cta_url', JSON.stringify({ display_text: 'Site', url: 'https://example.com' })) // kept as is
+  .addButton({ name: 'quick_reply', buttonParamsJson: { displayText: 'Yes', id: 'y' } })      // object form
+  .addReply('Direct', '2')
+
+// Legacy buttons builder (buttonsMessage)
+new ButtonV2(sock)
+  .addButton('Yes', 'y')                                    // addButton(label, id)
+  .addButton({ text: 'No', id: 'n' })                       // object form: text | display_text | displayText, id | buttonId | button_id
+  .addRawButton({ buttonId: 'm', text: 'Maybe', type: 1 })  // string buttonText / aliases become { displayText }</code></pre></div>
+<ul><li><code>Button.addButton</code> throws a <code>TypeError</code> when no native flow button name is given.</li><li><code>ButtonV2.addButton({ id })</code> without any label falls back to an empty label.</li></ul></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

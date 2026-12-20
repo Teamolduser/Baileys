@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-page="anchor-guard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnchorGuard — Anya Baileys</title>
+<meta name="description" content="Anti-force-close guard: crash payloads, spam-add and every option.">
+<meta property="og:title" content="AnchorGuard — Anya Baileys">
+<meta property="og:description" content="Anti-force-close guard: crash payloads, spam-add and every option.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html" class="active">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#anchorguard-crash-payloads-and-spam-add">🛡️ AnchorGuard — crash payloads and spam-add</a></nav>
+    
+    <article class="prose"><h2 id="anchorguard-crash-payloads-and-spam-add">🛡️ AnchorGuard — crash payloads and spam-add<a class="anchor" href="#anchorguard-crash-payloads-and-spam-add" aria-label="link">#</a></h2>
+<p>WhatsApp renders messages. Some payloads make that rendering crash — a null byte in a caption, four thousand combining marks, a carousel with hundreds of cards. On a phone that is a force-close; on WhatsApp Web it is a frozen tab. A bot never renders anything, so the payload passes straight through your socket and lands on the people you are talking to.</p>
+<p>AnchorGuard sits in the socket and removes those payloads before they arrive.</p>
+<p>The guard package ships with this one, so there is nothing extra to install:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const sock = makeWASocket({
+	auth: state,
+	AnchorGuard: true,
+	AnchorGuardConfig: {
+		autoDelete: true,
+		blockOnBug: true,
+		kickOnBug: true,
+		onDetect: ({ direction, jid, sender, reasons }) =&gt; logger.warn({ direction, jid, sender, reasons }, 'crash payload')
+	}
+})</code></pre></div>
+<p><code>sock.anchorGuard.stop()</code> detaches everything again.</p>
+<h3 id="what-gets-attached">What gets attached<a class="anchor" href="#what-gets-attached" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Hook</th><th>Effect</th></tr></thead><tbody><tr><td><code>messages.upsert</code></td><td>every incoming message is scanned; a flagged one is deleted before your handler runs</td></tr><tr><td><code>sock.sendMessage</code></td><td>outgoing content is scanned and rejected instead of sent</td></tr><tr><td><code>group-participants.update</code></td><td>member additions are checked for the Meta AI spam-add pattern</td></tr></tbody></table></div>
+<h3 id="what-happens-to-a-flagged-message">What happens to a flagged message<a class="anchor" href="#what-happens-to-a-flagged-message" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Where</th><th>What the guard does</th></tr></thead><tbody><tr><td>Group, bot is admin</td><td>revoke for everyone, kick the sender, block the sender</td></tr><tr><td>Group, bot is not admin</td><td>delete for me, block the sender</td></tr><tr><td>Direct chat</td><td>delete for me, block the sender</td></tr><tr><td>Your own message</td><td>revoked, never blocked</td></tr></tbody></table></div>
+<p>Revoking someone else's message needs admin rights — that is a WhatsApp rule, not a guard limitation — so the non-admin path is delete-for-me.</p>
+<h3 id="tuning">Tuning<a class="anchor" href="#tuning" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Option</th><th>Default</th><th>Why you would change it</th></tr></thead><tbody><tr><td><code>thresholds</code></td><td><code>{}</code></td><td>a bot that legitimately posts very long messages can raise the size limits</td></tr><tr><td><code>burstThreshold</code> / <code>burstWindowMs</code></td><td><code>2</code> / <code>60000</code></td><td>how many hits from one sender before the guard escalates</td></tr><tr><td><code>cooldownMs</code></td><td><code>15000</code></td><td>stop repeated logging from a chat under attack</td></tr><tr><td><code>guardOutgoing</code></td><td><code>true</code></td><td>set <code>false</code> if you build payloads yourself and want them untouched</td></tr><tr><td><code>groupMetadata</code></td><td><code>null</code></td><td>hand it your cache so admin checks do not cost a query</td></tr><tr><td><code>addWatchlist</code></td><td><code>[]</code></td><td>numbers to kick the moment they are added</td></tr></tbody></table></div>
+<h3 id="the-spam-add-attack">The spam-add attack<a class="anchor" href="#the-spam-add-attack" aria-label="link">#</a></h3>
+<p>Adding a batch of Meta AI numbers (<code>+1 313 555-xxxx</code>) to a group is a known way to get that group restricted. With <code>guardGroupAdds</code> and <code>autoKickBadAdds</code> on, each such number is kicked as it appears, and a repeat offender past <code>burstThreshold</code> is blocked and kicked themselves. Members added normally are not touched.</p>
+<h3 id="checking-a-payload-yourself">Checking a payload yourself<a class="anchor" href="#checking-a-payload-yourself" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { detectBug } from '@rexxhayanasi/elaina-anchorguard'
+
+const { flagged, reasons } = detectBug(msg.message)</code></pre></div>
+<p>Useful in a test, or in a queue worker that inspects messages before they reach a socket.</p>
+<h3 id="what-it-does-not-do">What it does not do<a class="anchor" href="#what-it-does-not-do" aria-label="link">#</a></h3>
+<p>It is best effort. It knows the crash patterns that have been seen plus structural limits, so a brand-new vector needs a package update. It also cannot protect a client that has already rendered the message — the point is to delete it before that happens. And it is not a ban-prevention tool: it removes crash payloads and spam-adds, nothing more.</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-page="auth-state">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth state adapters — Anya Baileys</title>
+<meta name="description" content="Every adapter, its options, session support, migrating between adapters, clearAuth and close.">
+<meta property="og:title" content="Auth state adapters — Anya Baileys">
+<meta property="og:description" content="Every adapter, its options, session support, migrating between adapters, clearAuth and close.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html" class="active">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#database-auth-states">Database auth states</a><a href="#mongodb-auth-state-2-usemongoauthstate2">MongoDB Auth State 2 (`useMongoAuthState2`)</a><a href="#three-postgres-adapters">Three Postgres adapters</a><a href="#sqlite-auth-state-2-usesqliteauthstate2">SQLite Auth State 2 (`useSqliteAuthState2`)</a><a href="#turso-libsql-auth-state-usetursoauthstate">Turso / libSQL Auth State (`useTursoAuthState`)</a><a href="#moving-credentials-to-another-backend">Moving credentials to another backend</a></nav>
+    
+    <article class="prose"><h2 id="database-auth-states">Database auth states<a class="anchor" href="#database-auth-states" aria-label="link">#</a></h2>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import makeWASocket, { usePostgresAuthState, useMySQLAuthState, useRedisAuthState, useNekoDBAuth, useTursoAuthState } from '@teamolduser/khichdi'
+
+// PostgreSQL (`pg` is installed with the package) - pass a connectionString / config, or your own Pool
+const { state, saveCreds, clearAuth, close } = await usePostgresAuthState({ connectionString: process.env.DATABASE_URL, session: 'bot-1' })
+// MySQL / MariaDB (`mysql2` is installed with the package)
+const mysql = await useMySQLAuthState({ uri: 'mysql://user:pass@host/db', table: 'baileys_auth', session: 'bot-1' })
+// Redis (`ioredis` is installed with the package) - one hash per key type: &lt;prefix&gt;:&lt;session&gt;:&lt;type&gt;
+const redis = await useRedisAuthState({ uri: 'redis://localhost:6379', session: 'bot-1' })
+// NekoDB - pass a connected NekoDB instance
+const neko = await useNekoDBAuth(db, 'baileys_auth')
+// Turso / libSQL - local file, or Turso cloud with a token
+const tursoLocal = await useTursoAuthState({ path: './auth.db', session: 'bot-1' })
+const tursoCloud = await useTursoAuthState({ url: 'libsql://my-db-myorg.turso.io', authToken: process.env.TURSO_TOKEN, session: 'bot-1' })
+
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)</code></pre></div>
+<ul><li>The MongoDB (<code>mongodb</code>), MySQL/MariaDB (<code>mysql2</code>), PostgreSQL (<code>pg</code>), and Redis (<code>ioredis</code>) drivers are declared as runtime dependencies, so the package manager installs them automatically. They are loaded only when the corresponding adapter is used. NekoDB still expects you to pass an already connected database instance.</li><li><code>session</code> lets several bots share one backend — a table, a Redis prefix, a folder or a file. Every adapter takes it</li></ul>
+<p>  now, including the file-based ones (<code>useMultiFileAuthState(folder, { session })</code>, <code>useSingleFileAuthState(file, { session })</code>);   see sessions across the file-based adapters. <code>clearAuth()</code>   deletes only that session, <code>close()</code> closes a connection the helper created itself (a pool / client you passed in is   never closed).</p>
+<ul><li>Writes are transactional (PostgreSQL / MySQL) or <code>MULTI</code> (Redis). Table names must be plain identifiers.</li><li><code>makeAuthStateFromStore(store)</code> builds the same thing on top of any key/value store that implements <code>AuthStore</code>.</li></ul>
+<h2 id="mongodb-auth-state-2-usemongoauthstate2">MongoDB Auth State 2 (<code>useMongoAuthState2</code>)<a class="anchor" href="#mongodb-auth-state-2-usemongoauthstate2" aria-label="link">#</a></h2>
+<p><code>useMongoAuthState2</code> is the Elaina-compatible MongoDB adapter added without changing the existing <code>useMongoAuthState</code> API. The <code>mongodb</code> driver is declared as a runtime dependency and is installed automatically with the package. Create a MongoDB-backed auth state from a URI:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import makeWASocket, { useMongoAuthState2 } from '@teamolduser/khichdi'
+
+const auth = await useMongoAuthState2({
+  uri: process.env.MONGODB_URI!,
+  dbName: 'whatsapp',
+  collectionName: 'baileys_auth',
+  session: 'bot-1'
+})
+
+const sock = makeWASocket({ auth: auth.state })
+sock.ev.on('creds.update', auth.saveCreds)
+
+// On an intentional logout/reset, this deletes only the selected session.
+// await auth.clearAuth()
+
+// Call only when this auth-state instance is no longer needed.
+// Since the adapter created the client from `uri`, close() closes that client.
+// await auth.close()</code></pre></div>
+<p>You can instead pass an existing MongoDB <code>client</code>, <code>db</code>, or <code>collection</code>; those resources remain caller-owned and <code>close()</code> will not close them. Use the same <code>session</code> string to resume a bot and a different string for each independent bot sharing the collection. <code>clearAuth()</code> is destructive for that session. The adapter creates a unique <code>{ session, type, id }</code> index and uses batched reads plus <code>bulkWrite</code> for key updates/removals.</p>
+<h2 id="three-postgres-adapters">Three Postgres adapters<a class="anchor" href="#three-postgres-adapters" aria-label="link">#</a></h2>
+<p>All three write the same <code>baileys_auth</code> table with the same row shape and the same <code>session</code> namespacing, so you can move between them without migrating anything.</p>
+<div class="table-scroll"><table><thead><tr><th>Adapter</th><th>Driver</th><th>Notes</th></tr></thead><tbody><tr><td><code>usePostgresAuthState</code></td><td><code>pg</code></td><td>the original port, loaded lazily</td></tr><tr><td><code>usePostgresAuthState2</code></td><td><code>postgres</code> (postgres.js)</td><td>fits a project already using postgres.js / Supabase examples</td></tr><tr><td><code>usePostgresAuthState3</code></td><td><code>pg</code></td><td>explicit <code>ssl</code> switch plus your own pool <code>config</code></td></tr></tbody></table></div>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { usePostgresAuthState2, usePostgresAuthState3 } from '@teamolduser/khichdi'
+
+const a = await usePostgresAuthState2({ connectionString: process.env.DATABASE_URL, session: 'bot-1' })
+const b = await usePostgresAuthState3({
+	connectionString: process.env.DATABASE_URL,
+	ssl: true,
+	session: 'bot-1',
+	config: { max: 5 }
+})</code></pre></div>
+<p>Supabase pooler: <code>5432</code> is session mode, <code>6543</code> is transaction mode — and you do not have to say which. Both adapters read the connection string: <code>usePostgresAuthState2</code> sets <code>prepare: false</code> for a transaction-mode pooler (port <code>6543</code>, <code>?pgbouncer=true</code>, or a <code>-pooler.</code> host) and <code>ssl: 'require'</code> for any remote host — Supabase, Neon, Railway or plain Postgres alike; <code>usePostgresAuthState3</code> infers the same TLS setting. <code>options</code> / <code>ssl</code> still win.</p>
+<p>A leftover placeholder such as <code>hidden</code> in the host shows up as <code>getaddrinfo ENOTFOUND</code>, not as an auth error.</p>
+<p><code>ssl</code> defaults to <code>'auto'</code>: a remote host gets TLS (<code>'require'</code>), localhost and private ranges get none, and an <code>sslmode=</code> in the URL is respected. Pass <code>ssl: false</code> for a remote server without TLS, or <code>ssl: 'verify-full'</code> to also verify the certificate — <code>'require'</code> encrypts without verification.</p>
+<h2 id="sqlite-auth-state-2-usesqliteauthstate2">SQLite Auth State 2 (<code>useSqliteAuthState2</code>)<a class="anchor" href="#sqlite-auth-state-2-usesqliteauthstate2" aria-label="link">#</a></h2>
+<p><code>useSqliteAuthState2</code> is a separate Elaina-compatible SQLite adapter. The existing <code>useSqliteAuthState</code> remains unchanged. This adapter adds <code>clearAuth()</code> and <code>close()</code> lifecycle methods.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import makeWASocket, { useSqliteAuthState2 } from '@teamolduser/khichdi'
+
+const auth = await useSqliteAuthState2({ dbPath: './auth.db' })
+const sock = makeWASocket({ auth: auth.state })
+sock.ev.on('creds.update', auth.saveCreds)
+
+// Destructive: clears auth rows from the `creds` and `signal_keys` tables.
+// await auth.clearAuth()
+
+// Closes the database only when the adapter opened it from dbPath.
+await auth.close()</code></pre></div>
+<p>To reuse an existing <code>better-sqlite3</code> connection, pass <code>{ database: db }</code>. The adapter will not close a caller-owned database handle. The adapter uses the Elaina-compatible <code>creds</code> and <code>signal_keys</code> schema. <code>better-sqlite3</code> is already a dependency of this package.</p>
+<hr>
+<h2 id="turso-libsql-auth-state-usetursoauthstate">Turso / libSQL Auth State (<code>useTursoAuthState</code>)<a class="anchor" href="#turso-libsql-auth-state-usetursoauthstate" aria-label="link">#</a></h2>
+<p>One adapter for both shapes Turso offers, because <code>@libsql/client</code> speaks the same protocol for each:</p>
+<div class="table-scroll"><table><thead><tr><th>Target</th><th>What to pass</th><th>Resulting URL</th></tr></thead><tbody><tr><td>Local file</td><td><code>{ path: './auth.db' }</code></td><td><code>file:./auth.db</code></td></tr><tr><td>Turso cloud</td><td><code>{ url: 'libsql://&lt;db&gt;-&lt;org&gt;.turso.io', authToken: '…' }</code></td><td>used as given</td></tr><tr><td>Explicit</td><td><code>{ url: 'file:./auth.db' }</code></td><td>used as given</td></tr></tbody></table></div>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import makeWASocket, { useTursoAuthState } from '@teamolduser/khichdi'
+
+// local database file — no account, no token
+const auth = await useTursoAuthState({ path: './auth.db', session: 'bot-1' })
+
+const sock = makeWASocket({ auth: auth.state })
+sock.ev.on('creds.update', auth.saveCreds)
+
+// Turso cloud
+const cloud = await useTursoAuthState({
+    url: 'libsql://my-db-myorg.turso.io',
+    authToken: process.env.TURSO_TOKEN,
+    session: 'bot-1'
+})
+
+// Destructive: removes every row of this session
+// await auth.clearAuth()
+
+// Closes the client only when the adapter created it
+await auth.close()</code></pre></div>
+<ul><li>A token is only sent when you supply one, so the local file needs neither an account nor a token.</li><li><code>session</code> lets several bots share one database; <code>table</code> (default <code>baileys_auth</code>) names the table. Rows are</li></ul>
+<p>  <code>(session, type, id, value)</code> with a composite primary key.</p>
+<ul><li><code>apply()</code> runs through <code>client.batch(…, 'write')</code>, so an app-state patch lands in one transaction.</li><li><code>@libsql/client</code> is a declared runtime dependency but is loaded lazily — a bot that never uses Turso does not touch it.</li><li><code>toLibsqlUrl({ path })</code> is exported if you want to resolve the URL yourself before calling.</li></ul>
+<hr>
+<h2 id="moving-credentials-to-another-backend">Moving credentials to another backend<a class="anchor" href="#moving-credentials-to-another-backend" aria-label="link">#</a></h2>
+<p><code>migrateAuthState</code> copies creds and every signal key record from one adapter to another, so the device stays paired.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { migrateAuthState } from '@teamolduser/khichdi'
+
+const from = await useMultiFileAuthState('./auth')
+const to = await usePostgresAuthState({ pool, session: 'prod' })
+
+const { creds, counts, verified } = await migrateAuthState({ from, to })
+// creds: { copied: true, saved: true }   counts: { 'pre-key': 32, … }   verified: true</code></pre></div>
+<ul><li><code>from</code> and <code>to</code> take the adapter object or the bare <code>.state</code>. With the adapter, <code>saveCreds()</code> is called for you.</li><li>Records stream in batches (<code>batchSize</code>, default 100); re-running resumes because existing ids are skipped.</li><li>The source is never modified. Once <code>verified</code> is true, clear it yourself with <code>oldAuth.clearAuth()</code> — take a backup</li></ul>
+<p>  first.</p>
+<ul><li>Every adapter implements <code>list(type)</code>, so any of them can be the source.</li></ul>
+<h3 id="tls-defaults-per-adapter">TLS defaults per adapter<a class="anchor" href="#tls-defaults-per-adapter" aria-label="link">#</a></h3>
+<p>Every network adapter decides TLS in one place, and defaults to &quot;on for a remote host, off for a local one&quot;:</p>
+<div class="table-scroll"><table><thead><tr><th>Adapter</th><th>Default</th><th>Override</th></tr></thead><tbody><tr><td><code>usePostgresAuthState</code> / <code>2</code> / <code>3</code></td><td>remote → TLS on (<code>ssl: 'require'</code>); localhost, private ranges, docker/k8s names → off; <code>sslmode=</code> in the URL respected</td><td><code>ssl: false</code>, <code>ssl: true</code>, <code>ssl: 'verify-full'</code></td></tr><tr><td><code>useMySQLAuthState</code></td><td>remote → <code>{ rejectUnauthorized: false }</code>; local → off; <code>ssl=</code> in the URI respected</td><td><code>ssl: false</code>, <code>ssl: true</code>, <code>ssl: {…}</code></td></tr><tr><td><code>useMongoAuthState2</code></td><td><code>mongodb+srv://</code> → TLS on (driver default); plain <code>mongodb://</code> to a remote host → <code>tls: true</code>; local → off; <code>tls=</code>/<code>ssl=</code> in the URI or <code>clientOptions</code> respected</td><td><code>clientOptions: { tls: false }</code></td></tr><tr><td><code>useRedisAuthState</code> / <code>2</code></td><td>scheme decides: <code>rediss://</code> → TLS, <code>redis://</code> → plain. Hosted Redis hands out a <code>rediss://</code> URL</td><td>use <code>rediss://</code></td></tr><tr><td><code>useSqliteAuthState*</code>, <code>useNedbAuthState</code>, <code>useNekoDBAuth</code>, <code>useMultiFileAuthState</code></td><td>local files only — no TLS</td><td>—</td></tr></tbody></table></div>
+<p><code>rejectUnauthorized: false</code> encrypts the connection but does not verify the server certificate. Where the provider gives you a CA certificate, pass it explicitly (<code>ssl: { ca }</code> / <code>ssl: 'verify-full'</code>).</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

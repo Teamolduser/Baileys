@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-page="chat-themes-and-stickers">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat themes, audio stickers and presence — Anya Baileys</title>
+<meta name="description" content="Chat themes, audio stickers, the presence tracker and the newer proto types merged from the other forks.">
+<meta property="og:title" content="Chat themes, audio stickers and presence — Anya Baileys">
+<meta property="og:description" content="Chat themes, audio stickers, the presence tracker and the newer proto types merged from the other forks.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html" class="active">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#chat-themes">Chat themes</a><a href="#sound-stickers-a-sticker-that-plays-a-clip">Sound stickers (a sticker that plays a clip)</a><a href="#polls-with-an-end-time-or-hidden-voter-names">Polls with an end time or hidden voter names</a><a href="#audio-stickers">Audio stickers</a><a href="#presence-tracker">Presence tracker</a><a href="#newer-proto-types">Newer proto types</a></nav>
+    
+    <article class="prose"><h1 id="chat-themes-audio-stickers-presence-and-the-newer-proto-types">Chat themes, audio stickers, presence and the newer proto types<a class="anchor" href="#chat-themes-audio-stickers-presence-and-the-newer-proto-types" aria-label="link">#</a></h1>
+<p>Everything on this page was merged from the elaina-baileys, innovatorssoft and WhiskeySockets forks. Each call below is the same one the README shows, and the same one <code>test/chat-theme.test.js</code> and <code>test/elaina-1.4.12.test.js</code> assert.</p>
+<h2 id="chat-themes">Chat themes<a class="anchor" href="#chat-themes" aria-label="link">#</a></h2>
+<p>A chat theme is a <code>CHAT_THEME_SETTING</code> protocol message. Every call returns a <code>protocolMessage</code> of type <code>34</code> with a <code>chatThemeSetting</code> inside it.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { prepareChatThemeMessage, prepareChatThemeMessages } from '@teamolduser/khichdi'
+
+await sock.sendMessage(jid, await prepareChatThemeMessage({ bubble: 'royal-blue' }))
+await sock.sendMessage(jid, await prepareChatThemeMessage({ color: '#ff69b4' }))
+await sock.sendMessage(jid, await prepareChatThemeMessage({ animatedWallpaper: 'aurora' }))
+await sock.sendMessage(jid, await prepareChatThemeMessage({ reset: true }))
+
+// a theme plus a different bubble needs two messages — use the plural helper
+for (const message of await prepareChatThemeMessages({ theme: 'pink', bubble: 'royal-blue' })) {
+    await sock.sendMessage(jid, message)
+}</code></pre></div>
+<h3 id="what-each-call-produces">What each call produces<a class="anchor" href="#what-each-call-produces" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Call</th><th><code>chatThemeSetting</code></th></tr></thead><tbody><tr><td><code>{ bubble: 'royal-blue' }</code></td><td><code>colorSchemeId: &quot;Royal-Blue&quot;</code> + <code>settingTimestampMs</code></td></tr><tr><td><code>{ reset: true }</code></td><td><code>clearTheme: true</code></td></tr><tr><td><code>{ color: '#ff69b4' }</code></td><td><code>solidColor: { backgroundLightArgb: 4294928820, backgroundDarkArgb: 4294928820 }</code></td></tr><tr><td><code>{ animatedWallpaper: 'aurora' }</code></td><td><code>animatedWallpaper: { animatedWallpaperId: &quot;aurora&quot; }</code></td></tr><tr><td><code>{ theme: 'pink', bubble: 'royal-blue' }</code></td><td>two messages — the theme first, then the bubble override</td></tr><tr><td><code>{ bubble: 'not-a-theme' }</code></td><td>throws <code>bubble is unknown; use setThemeGroup(jid, 'example')</code></td></tr></tbody></table></div>
+<h3 id="the-preset-tables">The preset tables<a class="anchor" href="#the-preset-tables" aria-label="link">#</a></h3>
+<p><code>CHAT_THEME_PRESETS</code> (49 IDs, e.g. <code>'royal-blue' → 'Royal-Blue'</code>, <code>'pink-tonal' → 'Pink@Tonal'</code>), <code>CHAT_BUBBLE_PRESETS</code> (the same table), <code>CHAT_THEME_COLOR_PRESETS</code> (9 named colours) and <code>CHAT_ANIMATED_WALLPAPER_PRESETS</code> (<code>gradient</code>, <code>iridescent</code>, <code>aurora</code>, <code>lava-lamp</code>).</p>
+<p><code>getChatThemeExamples()</code> returns all of them with usage lines, and <code>isChatThemeExample(value)</code> tells you whether a chat command was asking for that list.</p>
+<p>A custom wallpaper image is uploaded encrypted under the <code>'Chat Wallpaper'</code> HKDF info rather than its media type, which is why <code>encryptedStream</code> takes an <code>hkdfInfo</code> override.</p>
+<h2 id="sound-stickers-a-sticker-that-plays-a-clip">Sound stickers (a sticker that plays a clip)<a class="anchor" href="#sound-stickers-a-sticker-that-plays-a-clip" aria-label="link">#</a></h2>
+<p>A sticker can carry a short sound (1–20 s, ogg/opus). WhatsApp sends it as <code>audioStickerMessage</code> (field 134) wrapping the sticker, with the audio on <code>stickerMessage.audioMessage</code>. Optional — pass <code>audio</code> and it is a sound sticker, leave it out and nothing changes:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>await sock.sendMessage(jid, { sticker: fs.readFileSync('./cat.webp') })            // plain
+await sock.sendMessage(jid, { sticker: fs.readFileSync('./cat.webp'),
+                              audio: fs.readFileSync('./meow.ogg'),
+                              audioEmoji: '🎵' })                                  // with sound</code></pre></div>
+<p>Receiving unwraps it like every other <code>FutureProofMessage</code>, so <code>getContentType()</code> still returns <code>stickerMessage</code> and <code>stickerMessage.audioMessage</code> downloads through the normal media path.</p>
+<p><code>sound</code> is upstream's name for the same clip, and it adds WhatsApp Web's own limits (<code>Utils/sticker-sound.ts</code>): Ogg Opus or MP4/M4A only, at most <strong>1 MB</strong> and <strong>30 s</strong>, and never in channels, statuses or bot chats — those throw a <code>Boom</code> with status 400 instead of sending something the recipient would drop. <code>audio</code> / <code>audioUrl</code> keep working exactly as before. A forward, and a quoted sticker, go out <strong>without</strong> the sound, which is what WA Web does.</p>
+<h2 id="polls-with-an-end-time-or-hidden-voter-names">Polls with an end time or hidden voter names<a class="anchor" href="#polls-with-an-end-time-or-hidden-voter-names" aria-label="link">#</a></h2>
+<p>Those arrive as <code>pollCreationMessageV6</code> (field 119) and decode like any other poll. The V6 format is chosen automatically when you pass <code>endDate</code>, <code>hideParticipantName</code> or <code>canAddOption</code> to a <code>poll</code> message.</p>
+<h2 id="audio-stickers">Audio stickers<a class="anchor" href="#audio-stickers" aria-label="link">#</a></h2>
+<p>A sticker whose <code>audioMessage</code> carries the sound, so the client plays it when the sticker is tapped.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { prepareAudioStickerMessage } from '@teamolduser/khichdi'
+
+const { audioStickerMessage } = await prepareAudioStickerMessage({
+    sticker: fs.readFileSync('./cat.webp'), // exactly one of sticker / image / video
+    audio: fs.readFileSync('./meow.ogg') // converted to ogg/opus with ffmpeg unless it already is
+})
+await sock.sendMessage(jid, audioStickerMessage)</code></pre></div>
+<p><code>image</code> goes through <code>sharp</code> / <code>@napi-rs/image</code> when installed; <code>video</code> and any audio that is not already ogg/opus go through ffmpeg (the bundled <code>ffmpeg-static</code> binary, or the system one).</p>
+<h2 id="presence-tracker">Presence tracker<a class="anchor" href="#presence-tracker" aria-label="link">#</a></h2>
+<p><code>PresenceTracker</code> (from innovatorssoft) keeps per-contact sessions, resolves LIDs, resubscribes on reconnect and emits diagnostic events. It supersedes the smaller <code>presence-monitor</code>, and the root exports point at it.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { createPresenceTracker, formatTimeAgo, parseTimezone } from '@teamolduser/khichdi'
+
+const tracker = createPresenceTracker({ sock, logToConsole: false })
+tracker.on('presence', event =&gt; console.log(event.contactJid, event.currentPresence, formatTimeAgo(event.timestamp)))</code></pre></div>
+<p>Time helpers travel with it: <code>formatDuration</code>, <code>formatTime</code>, <code>formatDateTime</code>, <code>formatTimeAgo</code>, <code>parseTimezone</code>, <code>getTimezone</code> / <code>setTimezone</code>, plus <code>normalizeContactJid</code>, <code>isOnlinePresence</code>, <code>isOfflinePresence</code>.</p>
+<h2 id="newer-proto-types">Newer proto types<a class="anchor" href="#newer-proto-types" aria-label="link">#</a></h2>
+<h3 id="drafts-elaina-1412">Drafts (elaina 1.4.12)<a class="anchor" href="#drafts-elaina-1412" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>proto.ConversationDraft   // content, editTimestampMs, editorDeviceId — carried by Conversation.draft (field 570)
+proto.DraftMessageSync    // chatJid, altChatJid, action, editTimestampMs, draft, clearReason (ProtocolMessage field 346)
+proto.StatusPixKey        // key, keyType, displayName (InteractiveAnnotation field 74)
+proto.DeviceCapabilities.DraftSync
+proto.DeviceCapabilities.RecentConversationsOnDemand
+proto.DeviceCapabilities.AiMuseJarvisGzip
+proto.SyncActionValue.BusinessFolderChatPreferenceAction</code></pre></div>
+<h3 id="fields-the-stock-bundle-does-not-declare">Fields the stock bundle does not declare<a class="anchor" href="#fields-the-stock-bundle-does-not-declare" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>proto.StatusAttribution.StatusTemplate
+proto.DeviceCapabilities.PhoneNumberSharing
+proto.ClientPayload.IntegrationAttestation
+proto.MembershipFormKeyFingerprintVerification
+proto.GroupRootKeyRequest
+proto.GroupRootKey</code></pre></div>
+<h3 id="messagevpcrequestmessage-field-139"><code>Message.vpcRequestMessage</code> (field 139)<a class="anchor" href="#messagevpcrequestmessage-field-139" aria-label="link">#</a></h3>
+<p>Typed: <code>payloadSchemaVersion</code>, <code>requestId</code>, <code>scopeHint</code> (enum <code>ScopeHint</code>: <code>UNKNOWN</code>, <code>WA_ONLY</code>, <code>WAFFLE</code>, <code>WA_META_AI</code>, <code>META_AI_ONLY</code>, <code>FOA_ONLY</code>).</p>
+<h3 id="two-chatsolidcolorwallpaper-types">Two <code>ChatSolidColorWallpaper</code> types<a class="anchor" href="#two-chatsolidcolorwallpaper-types" aria-label="link">#</a></h3>
+<p>A <code>.proto</code> cannot put two fields on tag 1, so the two shapes are separate types:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>proto.ChatSolidColorWallpaper         // colorLight / colorDark, strings
+proto.Message.ChatSolidColorWallpaper // backgroundLightArgb / backgroundDarkArgb, fixed32
+proto.Message.ChatThemeSetting        // the theme message, under the name elaina uses</code></pre></div>
+<p><code>Reader.discardUnknown</code> is <code>true</code> in this build, so an undeclared field is dropped on decode rather than kept as bytes — which is why these types are declared instead of relying on a passthrough.</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

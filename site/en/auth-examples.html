@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-page="auth-examples">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth state examples — Anya Baileys</title>
+<meta name="description" content="One call per adapter, in all four accepted argument shapes.">
+<meta property="og:title" content="Auth state examples — Anya Baileys">
+<meta property="og:description" content="One call per adapter, in all four accepted argument shapes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html" class="active">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#reading-the-store-back-list-and-listids">Reading the store back: `list()` and `listIds()`</a><a href="#how-the-arguments-line-up">How the arguments line up</a><a href="#cloud-backends">Cloud backends</a><a href="#return-shapes">Return shapes</a><a href="#sharing-one-backend-between-bots">Sharing one backend between bots</a><a href="#moving-between-adapters-later">Moving between adapters later</a></nav>
+    
+    <article class="prose"><h1 id="auth-state-adapters-a-b-c">Auth state adapters — a, b, c<a class="anchor" href="#auth-state-adapters-a-b-c" aria-label="link">#</a></h1>
+<p>Every adapter returns an <code>AuthenticationState</code> for <code>makeWASocket</code>, plus a way to persist the credentials:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import makeWASocket from '@teamolduser/khichdi'
+
+const { state, saveCreds } = await useMultiFileAuthState('./auth') // or any adapter below
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)</code></pre></div>
+<h2 id="reading-the-store-back-list-and-listids">Reading the store back: <code>list()</code> and <code>listIds()</code><a class="anchor" href="#reading-the-store-back-list-and-listids" aria-label="link">#</a></h2>
+<p>Both are <strong>async generators</strong>, not promises — <code>await</code> gives you the generator object, not the data:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>for await (const [id, value] of state.keys.list('pre-key')) console.log(id, value)
+for await (const id of state.keys.listIds('pre-key')) console.log(id)</code></pre></div>
+<p><code>migrateAuthState</code> reads the source side this way, so a store that only implements <code>get</code>/<code>set</code> cannot be migrated from.</p>
+<h2 id="how-the-arguments-line-up">How the arguments line up<a class="anchor" href="#how-the-arguments-line-up" aria-label="link">#</a></h2>
+<p>Every adapter is called the same way: the location first, then the next level down where the backend has one, then the session. Each of those three can also arrive inside an options object.</p>
+<div class="table-scroll"><table><thead><tr><th>Position</th><th>What goes there</th><th>Examples</th></tr></thead><tbody><tr><td>location</td><td>where the data lives</td><td>filename, folder, <code>dbPath</code>, <code>url</code>, <code>uri</code>, <code>connectionString</code>, or a live pool / client / collection</td></tr><tr><td>second level</td><td>only where the backend has one</td><td>token, collection, table, connection name</td></tr><tr><td>session</td><td>which bot's data this is</td><td><code>'bot-1'</code>, <code>'bot-a'</code></td></tr></tbody></table></div>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>await useMultiFileAuthState('./auth')                                   // location only
+await useMultiFileAuthState({ foldername: './auth', session: 'bot-a' }) // options object
+await usePostgresAuthState(connectionString, table, session)            // all three, positional
+await usePostgresAuthState({ connectionString, table, session })        // all three, options object</code></pre></div>
+<hr>
+<h1 id="one-positional-argument">One positional argument<a class="anchor" href="#one-positional-argument" aria-label="link">#</a></h1>
+<p>One positional argument, nothing else.</p>
+<h3 id="usesinglefileauthstatelegacyfilename"><code>useSingleFileAuthStateLegacy(filename)</code><a class="anchor" href="#usesinglefileauthstatelegacyfilename" aria-label="link">#</a></h3>
+<p><strong>Deprecated.</strong> Byte-for-byte upstream: synchronous, no debounce, no atomic swap. Returns <code>{ state, saveState }</code> — <code>saveState</code>, not <code>saveCreds</code>, and it is not async.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveState } = useSingleFileAuthStateLegacy('./auth.json')
+saveState()</code></pre></div>
+<hr>
+<h1 id="three-positional-arguments">Three positional arguments<a class="anchor" href="#three-positional-arguments" aria-label="link">#</a></h1>
+<p>Positional arguments. <code>b</code> is the collection name where the backend has one, <code>c</code> is the session.</p>
+<h3 id="usemultifileauthstatefoldername-session"><code>useMultiFileAuthState(foldername, { session })</code><a class="anchor" href="#usemultifileauthstatefoldername-session" aria-label="link">#</a></h3>
+<p>First argument: the folder. The session becomes a subfolder. One JSON file per key type.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearAuth } = await useMultiFileAuthState('./auth')
+const botB = await useMultiFileAuthState('./auth', { session: 'bot-b' }) // ./auth/bot-b/</code></pre></div>
+<h3 id="usesinglefileauthstatefilename-session"><code>useSingleFileAuthState(filename, { session })</code><a class="anchor" href="#usesinglefileauthstatefilename-session" aria-label="link">#</a></h3>
+<p>First argument: the file. Debounced (3 s) atomic writes; <code>flush()</code> writes now.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, flush, clearAuth } = await useSingleFileAuthState('./auth.json')
+await saveCreds()
+await flush() // before shutdown</code></pre></div>
+<h3 id="usemongofileauthstatecollection-session"><code>useMongoFileAuthState(collection, { session })</code><a class="anchor" href="#usemongofileauthstatecollection-session" aria-label="link">#</a></h3>
+<p>First argument: the collection object itself; the session is the second. Also exported as <code>useMongoAuthState</code>.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const collection = client.db('bot').collection('baileys_auth')
+const { state, saveCreds } = await useMongoFileAuthState(collection, { session: 'bot-a' })</code></pre></div>
+<h3 id="usenekodbauthdb-collectionname-session"><code>useNekoDBAuth(db, collectionname, { session })</code><a class="anchor" href="#usenekodbauthdb-collectionname-session" aria-label="link">#</a></h3>
+<p>Takes the connected NekoDB instance, then the collection name, then the session. Positional only — it does not take an options object.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearAuth } = await useNekoDBAuth(db, 'baileys_auth', { session: 'bot-a' })</code></pre></div>
+<h3 id="usecachemanagerauthstatestore-sessionname"><code>useCacheManagerAuthState(store, sessionname)</code><a class="anchor" href="#usecachemanagerauthstatestore-sessionname" aria-label="link">#</a></h3>
+<p>Takes a cache-manager v5 store (<code>set</code> / <code>get</code> / <code>del</code> / <code>keys</code>), then the session name as a plain string. Clearing is <code>clearState</code>, not <code>clearAuth</code>.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearState } = await useCacheManagerAuthState(cache, 'bot-a')</code></pre></div>
+<hr>
+<h1 id="options-object-with-just-the-location">Options object with just the location<a class="anchor" href="#options-object-with-just-the-location" aria-label="link">#</a></h1>
+<p>Options object with just the location.</p>
+<h3 id="usesqliteauthstate-dbpath"><code>useSqliteAuthState({ dbpath })</code><a class="anchor" href="#usesqliteauthstate-dbpath" aria-label="link">#</a></h3>
+<p>Takes a <code>dbPath</code>, or an existing <code>database</code> handle instead.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds } = await useSqliteAuthState({ dbPath: './auth.db' })</code></pre></div>
+<hr>
+<h1 id="options-object-with-every-level">Options object with every level<a class="anchor" href="#options-object-with-every-level" aria-label="link">#</a></h1>
+<p>Options object: where it lives, then the token / table / collection, then the session.</p>
+<h3 id="usesqliteauthstate2-dbpath-session"><code>useSqliteAuthState2({ dbpath, session })</code><a class="anchor" href="#usesqliteauthstate2-dbpath-session" aria-label="link">#</a></h3>
+<p>Takes a <code>dbPath</code> (alias <code>path</code>) or an existing <code>database</code>, then the session.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearAuth, close } = await useSqliteAuthState2({
+	dbPath: './auth.db',
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="usepostgresauthstate-connectionstring-table-session"><code>usePostgresAuthState({ connectionstring, table, session })</code><a class="anchor" href="#usepostgresauthstate-connectionstring-table-session" aria-label="link">#</a></h3>
+<p>Takes a <code>connectionString</code> (or its alias <code>url</code>, or a <code>pool</code> / <code>config</code>), then the table, then the session.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, close } = await usePostgresAuthState({
+	connectionString: process.env.DATABASE_URL,
+	table: 'baileys_auth',
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="usepostgresauthstate2-connectionstring-session-postgresjs"><code>usePostgresAuthState2({ connectionString, session })</code> — postgres.js<a class="anchor" href="#usepostgresauthstate2-connectionstring-session-postgresjs" aria-label="link">#</a></h3>
+<p>Same table and shapes as <code>usePostgresAuthState</code>, on the <code>postgres</code> driver (the one Supabase's examples use). The mode is read from the URL: port <code>6543</code> (or <code>?pgbouncer=true</code>, or a <code>-pooler.</code> host) gives <code>prepare: false</code>, and any remote host gets <code>ssl: 'require'</code> — Supabase, Neon, Railway or a plain Postgres alike. <code>options</code> overrides both.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, close } = await usePostgresAuthState2({
+	connectionString: process.env.DATABASE_URL,
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="usepostgresauthstate3-connectionstring-ssl-config-pg"><code>usePostgresAuthState3({ connectionString, ssl, config })</code> — pg<a class="anchor" href="#usepostgresauthstate3-connectionstring-ssl-config-pg" aria-label="link">#</a></h3>
+<p><code>pg</code> again, but with an explicit <code>ssl</code> switch and your own pool settings; any remote host infers TLS when you pass no <code>ssl</code> at all.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, close } = await usePostgresAuthState3({
+	connectionString: process.env.DATABASE_URL,
+	ssl: true,
+	session: 'bot-a',
+	config: { max: 5 }
+})</code></pre></div>
+<h3 id="usemysqlauthstate-uri-table-session"><code>useMySQLAuthState({ uri, table, session })</code><a class="anchor" href="#usemysqlauthstate-uri-table-session" aria-label="link">#</a></h3>
+<p>Takes a <code>uri</code> (or its alias <code>url</code>, or a <code>pool</code> / <code>config</code>), then the table, then the session.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, close } = await useMySQLAuthState({
+	uri: process.env.MYSQL_URL,
+	table: 'baileys_auth',
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="usetursoauthstate-url-authtoken-table-session"><code>useTursoAuthState({ url, authToken, table, session })</code><a class="anchor" href="#usetursoauthstate-url-authtoken-table-session" aria-label="link">#</a></h3>
+<p>Takes a <code>url</code> for a cloud database, or a <code>path</code> for a local file; then the <code>authToken</code> / table, then the session.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const local = await useTursoAuthState({ path: './auth.db', session: 'bot-a' })
+
+const cloud = await useTursoAuthState({
+	url: process.env.TURSO_URL, // libsql://my-db-myorg.turso.io
+	authToken: process.env.TURSO_TOKEN,
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="useredisauthstate-uri-session"><code>useRedisAuthState({ uri, session })</code><a class="anchor" href="#useredisauthstate-uri-session" aria-label="link">#</a></h3>
+<p>Takes a <code>uri</code> (or its alias <code>url</code>, or an existing <code>client</code>), then the session. <code>prefix</code> defaults to <code>baileys_auth</code>. Speaks <code>ioredis</code> and node-redis — commands are looked up by name.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds } = await useRedisAuthState({
+	uri: 'redis://localhost:6379', // or { url: process.env.REDIS_URL }
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="useredisauthstate2-url-session"><code>useRedisAuthState2({ url, session })</code><a class="anchor" href="#useredisauthstate2-url-session" aria-label="link">#</a></h3>
+<p>The node-redis-only variant. Same key layout, so you can swap it with <code>useRedisAuthState</code> without migrating.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, close } = await useRedisAuthState2({
+	url: process.env.REDIS_URL,
+	session: 'bot-a',
+	closeClient: true // also close a client you passed in
+})</code></pre></div>
+<h3 id="usemongoauthstate2-uri-collectionname-session"><code>useMongoAuthState2({ uri, collectionname, session })</code><a class="anchor" href="#usemongoauthstate2-uri-collectionname-session" aria-label="link">#</a></h3>
+<p>Takes a <code>uri</code> (or its alias <code>url</code>, or a <code>collection</code> / <code>db</code> / <code>client</code>), then the collection name (<code>dbName</code> goes with it), then the session.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, close } = await useMongoAuthState2({
+	uri: process.env.MONGO_URL,
+	dbName: 'bot',
+	collectionName: 'baileys_auth',
+	session: 'bot-a'
+})</code></pre></div>
+<hr>
+<h2 id="cloud-backends">Cloud backends<a class="anchor" href="#cloud-backends" aria-label="link">#</a></h2>
+<h3 id="usefirebaseauthstate-databaseurl-serviceaccount-session"><code>useFirebaseAuthState({ databaseURL, serviceAccount, session })</code><a class="anchor" href="#usefirebaseauthstate-databaseurl-serviceaccount-session" aria-label="link">#</a></h3>
+<p>Realtime Database. Takes a <code>databaseURL</code> (or an existing <code>app</code> / <code>database</code>), a <code>serviceAccount</code> path or object (or a <code>credential</code>), then the session.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearAuth, close } = await useFirebaseAuthState({
+	databaseURL: process.env.FIREBASE_DB_URL,
+	serviceAccount: './service-account.json',
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="usefirestoreauthstate-projectid-serviceaccount-session"><code>useFirestoreAuthState({ projectId, serviceAccount, session })</code><a class="anchor" href="#usefirestoreauthstate-projectid-serviceaccount-session" aria-label="link">#</a></h3>
+<p>Cloud Firestore. Takes a <code>projectId</code> (or an existing <code>app</code> / <code>firestore</code>), a <code>serviceAccount</code> path or object, then the session. Records live at <code>&lt;prefix&gt;/&lt;session&gt;/&lt;type&gt;/&lt;id&gt;</code>.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds } = await useFirestoreAuthState({
+	projectId: 'my-bot',
+	serviceAccount: './service-account.json',
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="uses3authstate-bucket-region-session"><code>useS3AuthState({ bucket, region, session })</code><a class="anchor" href="#uses3authstate-bucket-region-session" aria-label="link">#</a></h3>
+<p>Amazon S3. Takes a <code>bucket</code> and a <code>region</code>, then the session. One object per record at <code>&lt;prefix&gt;/&lt;session&gt;/&lt;type&gt;/&lt;id&gt;.json</code>.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearAuth, close } = await useS3AuthState({
+	bucket: 'my-bot-auth',
+	region: 'ap-south-1',
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="user2authstate-bucket-accountid-session"><code>useR2AuthState({ bucket, accountId, session })</code><a class="anchor" href="#user2authstate-bucket-accountid-session" aria-label="link">#</a></h3>
+<p>Cloudflare R2, or any other S3-compatible endpoint. The endpoint is built from <code>accountId</code>; pass <code>endpoint</code> instead for Backblaze B2, MinIO or Wasabi.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds } = await useR2AuthState({
+	bucket: 'my-bot-auth',
+	accountId: process.env.R2_ACCOUNT_ID,
+	accessKeyId: process.env.R2_ACCESS_KEY_ID,
+	secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+	session: 'bot-a'
+})
+
+// the same adapter against MinIO
+const minio = await useR2AuthState({
+	bucket: 'my-bot-auth',
+	endpoint: 'http://127.0.0.1:9000',
+	accessKeyId: 'minioadmin',
+	secretAccessKey: 'minioadmin',
+	forcePathStyle: true
+})</code></pre></div>
+<h3 id="uses3dbauthstate-bucket-region-session"><code>useS3DbAuthState({ bucket, region, session })</code><a class="anchor" href="#uses3dbauthstate-bucket-region-session" aria-label="link">#</a></h3>
+<p>Amazon S3 as a database: the whole session in one object, <code>&lt;prefix&gt;/&lt;session&gt;.db.json</code>. Read once, written back whole on every change. <code>flushIntervalMs</code> (default <code>0</code>) batches <code>keys.set()</code> uploads; <code>saveCreds()</code>, <code>clearAuth()</code> and <code>close()</code> always upload first. One process per session.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearAuth, close } = await useS3DbAuthState({
+	bucket: 'my-bot-auth',
+	region: 'ap-south-1',
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="user2dbauthstate-bucket-accountid-session"><code>useR2DbAuthState({ bucket, accountId, session })</code><a class="anchor" href="#user2dbauthstate-bucket-accountid-session" aria-label="link">#</a></h3>
+<p>Cloudflare R2 (or any S3-compatible endpoint) as a database — the same single-object layout. The endpoint is built from <code>accountId</code>; pass <code>endpoint</code> for Backblaze B2, MinIO or Wasabi.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds } = await useR2DbAuthState({
+	bucket: 'my-bot-auth',
+	accountId: process.env.R2_ACCOUNT_ID,
+	accessKeyId: process.env.R2_ACCESS_KEY_ID,
+	secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="used1authstate-accountid-databaseid-apitoken-session"><code>useD1AuthState({ accountId, databaseId, apiToken, session })</code><a class="anchor" href="#used1authstate-accountid-databaseid-apitoken-session" aria-label="link">#</a></h3>
+<p>Cloudflare D1, Cloudflare's serverless SQLite database. Over the REST API it needs an <code>accountId</code>, the D1 <code>databaseId</code> and an API token with the D1 Edit permission (<code>accountId</code> and <code>apiToken</code> also come from <code>CLOUDFLARE_ACCOUNT_ID</code> and <code>CLOUDFLARE_API_TOKEN</code>). Inside a Cloudflare Worker, pass the binding instead: <code>useD1AuthState(env.DB)</code>.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearAuth } = await useD1AuthState({
+	accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+	databaseId: process.env.D1_DATABASE_ID,
+	apiToken: process.env.CLOUDFLARE_API_TOKEN,
+	session: 'bot-a'
+})</code></pre></div>
+<h3 id="usedynamodbauthstate-table-region-session"><code>useDynamoDBAuthState({ table, region, session })</code><a class="anchor" href="#usedynamodbauthstate-table-region-session" aria-label="link">#</a></h3>
+<p>Amazon DynamoDB. Takes a table name and a region, then the session. The table must already exist with <code>pk</code> (String) as partition key and <code>sk</code> (String) as sort key.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { state, saveCreds, clearAuth, close } = await useDynamoDBAuthState({
+	table: 'my-bot-auth',
+	region: 'ap-south-1',
+	session: 'bot-a'
+})</code></pre></div>
+<hr>
+<h2 id="return-shapes">Return shapes<a class="anchor" href="#return-shapes" aria-label="link">#</a></h2>
+<p>Most adapters return <code>{ state, saveCreds, clearAuth, close }</code>. The exceptions:</p>
+<div class="table-scroll"><table><thead><tr><th>Adapter</th><th>Differs how</th></tr></thead><tbody><tr><td><code>useMultiFileAuthState</code></td><td>no <code>close</code> (nothing to close)</td></tr><tr><td><code>useSingleFileAuthState</code></td><td>adds <code>flush()</code> and an alias <code>saveState</code></td></tr><tr><td><code>useSingleFileAuthStateLegacy</code></td><td>sync, returns <code>{ state, saveState }</code> only</td></tr><tr><td><code>useMongoFileAuthState</code></td><td>returns <code>{ state, saveCreds }</code> — no <code>clearAuth</code></td></tr><tr><td><code>useNekoDBAuth</code></td><td><code>clearAuth()</code> drops the whole collection</td></tr><tr><td><code>useCacheManagerAuthState</code></td><td><code>clearState()</code> instead of <code>clearAuth()</code></td></tr><tr><td><code>useSqliteAuthState</code></td><td>returns <code>{ state, saveCreds }</code></td></tr></tbody></table></div>
+<h2 id="sharing-one-backend-between-bots">Sharing one backend between bots<a class="anchor" href="#sharing-one-backend-between-bots" aria-label="link">#</a></h2>
+<p>Every adapter takes <code>c</code> (session). Omit it (or pass <code>'default'</code>) and the layout stays exactly as it was, so existing deployments do not move.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const botA = await usePostgresAuthState({ pool, session: 'shop' })
+const botB = await usePostgresAuthState({ pool, session: 'support' })</code></pre></div>
+<h2 id="moving-between-adapters-later">Moving between adapters later<a class="anchor" href="#moving-between-adapters-later" aria-label="link">#</a></h2>
+<p><code>migrateAuthState</code> copies creds and every signal key, so switching backends does not need another QR scan. See <a href="auth-state.md#migrating-between-adapters">auth-state.md</a>.</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

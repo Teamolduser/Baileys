@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-page="newsletter">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsletter — Anya Baileys</title>
+<meta name="description" content="Create and run WhatsApp channels: metadata, admins, polls, questions and insights.">
+<meta property="og:title" content="Newsletter — Anya Baileys">
+<meta property="og:description" content="Create and run WhatsApp channels: metadata, admins, polls, questions and insights.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html" class="active">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#create-and-update-a-channel">Create and update a channel</a><a href="#ported-newsletter-extras">Ported newsletter extras</a><a href="#server-ids-versus-message-keys">Server IDs versus message keys</a></nav>
+    
+    <article class="prose"><h1 id="newsletters-whatsapp-channels">Newsletters (WhatsApp channels)<a class="anchor" href="#newsletters-whatsapp-channels" aria-label="link">#</a></h1>
+<p>A WhatsApp channel JID ends in <code>@newsletter</code>. Channel APIs are separate from group APIs, and some methods require a newsletter <strong>server message ID</strong> rather than a normal chat message key ID.</p>
+<h2 id="create-and-update-a-channel">Create and update a channel<a class="anchor" href="#create-and-update-a-channel" aria-label="link">#</a></h2>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const channel = await sock.newsletterCreate(
+  'Anya Updates',
+  'Product announcements and updates'
+)
+console.log(channel.id)
+
+await sock.newsletterUpdateName(channel.id, 'Anya News')
+await sock.newsletterUpdateDescription(channel.id, 'Official updates')</code></pre></div>
+<p>Use a channel JID returned by the library. Other base methods include follow/unfollow, mute/unmute, and fetching channel metadata/messages; see the generated API reference for exact signatures in this version.</p>
+<h2 id="ported-newsletter-extras">Ported newsletter extras<a class="anchor" href="#ported-newsletter-extras" aria-label="link">#</a></h2>
+<p>The <code>src/ported/newsletter-extras.ts</code> module adds methods for areas such as admin invites and capabilities, followers, insights, channel directory/search/categories, recommendations/similar channels, enforcement/reporting and appeals, poll voters, reaction senders, pin/unpin, labels, and question-response state. Newsletter status methods are in <code>src/ported/newsletter-status.ts</code>.</p>
+<p>These are WhatsApp private-protocol operations and can change server-side. Confirm the method's signature in the source/API reference and handle server errors instead of assuming every operation is available to every channel/account.</p>
+<h2 id="server-ids-versus-message-keys">Server IDs versus message keys<a class="anchor" href="#server-ids-versus-message-keys" aria-label="link">#</a></h2>
+<p>Do not pass <code>message.key.id</code> to a method that explicitly expects a newsletter server ID. Obtain the appropriate server ID from the newsletter message metadata or the return value of the corresponding newsletter API. Anya validates newsletter server IDs in its helper layer and rejects values outside the accepted range.</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

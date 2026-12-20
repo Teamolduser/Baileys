@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-page="framework">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Framework — Anya Baileys</title>
+<meta name="description" content="Framework.">
+<meta property="og:title" content="Framework — Anya Baileys">
+<meta property="og:description" content="Framework.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html" class="active">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#sqlitestore">`SQLiteStore`</a><a href="#sessionmanager">`SessionManager`</a><a href="#mediamanager">`MediaManager`</a><a href="#statsmanager">`StatsManager`</a><a href="#bot">`Bot`</a><a href="#context">`Context`</a><a href="#example">Example</a></nav>
+    
+    <article class="prose"><h1 id="framework">Framework<a class="anchor" href="#framework" aria-label="link">#</a></h1>
+<p><code>src/Framework</code> is a small, optional layer on top of the socket: a bot loop, per-chat session storage, media helpers and group statistics. It is plain TypeScript, uses only <code>better-sqlite3</code> (already a dependency), and nothing in it is required to use the socket itself.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { Bot, MediaManager, SessionManager, SQLiteStore, StatsManager } from '@teamolduser/khichdi'</code></pre></div>
+<h2 id="sqlitestore"><code>SQLiteStore</code><a class="anchor" href="#sqlitestore" aria-label="link">#</a></h2>
+<p>The key/value store the other pieces sit on. Synchronous, because <code>better-sqlite3</code> is.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const store = new SQLiteStore('./bot.db')
+
+store.set('greeting', { text: 'hi' })   // values are JSON.stringify'd
+store.get('greeting')                   // { text: 'hi' } | undefined
+store.has('greeting')                   // boolean
+store.del('greeting')
+store.close()</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th>Method</th><th>Notes</th></tr></thead><tbody><tr><td><code>constructor(dbPath)</code></td><td>opens or creates the file</td></tr><tr><td><code>set(key, value)</code></td><td>always JSON — a raw string that happens to be valid JSON round-trips correctly</td></tr><tr><td><code>get(key)</code></td><td>parsed value, or <code>undefined</code></td></tr><tr><td><code>has(key)</code></td><td><code>true</code> when a value exists</td></tr><tr><td><code>del(key)</code></td><td>removes one key</td></tr><tr><td><code>close()</code></td><td>closes the database</td></tr></tbody></table></div>
+<h2 id="sessionmanager"><code>SessionManager</code><a class="anchor" href="#sessionmanager" aria-label="link">#</a></h2>
+<p>Per-chat session state on top of <code>SQLiteStore</code> — one row per jid, with a read-modify-write helper.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const sessions = new SessionManager(store)
+
+sessions.set('919876543210@s.whatsapp.net', { step: 'awaiting-name' })
+sessions.get('919876543210@s.whatsapp.net')            // { step: 'awaiting-name' }
+
+sessions.update(jid, prev =&gt; ({ ...prev, step: 'done' }))  // updater gets the previous value
+sessions.has(jid)                                       // boolean
+sessions.delete(jid)</code></pre></div>
+<p>Keys are stored as <code>session_&lt;jid&gt;</code>, so a <code>SessionManager</code> and your own <code>SQLiteStore</code> keys never collide.</p>
+<h2 id="mediamanager"><code>MediaManager</code><a class="anchor" href="#mediamanager" aria-label="link">#</a></h2>
+<p>Static helpers for the two conversions WhatsApp is picky about.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>// image or video buffer -&gt; WebP sticker, with optional pack metadata
+const sticker = await MediaManager.convertToSticker(buffer, {
+	packname: 'Anya',
+	author: 'Teamolduser'
+})
+
+// audio buffer/path -&gt; a voice note the client will render as PTT
+const voice = await MediaManager.convertToVoiceNote(inputPathOrBuffer)</code></pre></div>
+<p>Both write to a temp file and shell out to <code>ffmpeg</code> when the format needs it, so <code>ffmpeg</code> must be on <code>PATH</code> for the video/audio paths. Images that <code>sharp</code> can handle skip the subprocess.</p>
+<h2 id="statsmanager"><code>StatsManager</code><a class="anchor" href="#statsmanager" aria-label="link">#</a></h2>
+<p>Group activity counters, for leaderboards and quiet-member reports.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const stats = new StatsManager('./bot.db', jid =&gt; sock.groupMetadata(jid))
+
+stats.observeMessage(groupJid, userJid, isSticker)   // call from messages.upsert
+stats.getTopUsers(groupJid, 10)                      // [{ id, count }]
+stats.getTopStickers(groupJid, 10)
+await stats.getGhosts(groupJid, connected, 30)       // members quiet for 30 days
+stats.close()</code></pre></div>
+<p><code>getGhosts</code> reads the participant list through the <code>groupMetaFn</code> you pass in, so it always works against current membership rather than a stale cache.</p>
+<h2 id="bot"><code>Bot</code><a class="anchor" href="#bot" aria-label="link">#</a></h2>
+<p>A ready-made loop: connect, reconnect on disconnect, pair on first run, and expose the socket.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { Bot } from '@teamolduser/khichdi'
+
+const bot = new Bot({
+	authFolder: './auth',
+	phoneNumber: '919876543210',   // used only when the session is not registered yet
+	logger: pino({ level: 'warn' })
+})
+
+bot.on('messages.upsert', ({ messages }) =&gt; {
+	for (const msg of messages) console.log(msg.key.remoteJid)
+})
+
+await bot.start()</code></pre></div>
+<p>It owns the reconnect timer and the pairing flow, which is the part most bots get wrong: it waits for the socket to be ready before requesting a pairing code, and it backs off between reconnect attempts instead of hot-looping.</p>
+<h2 id="context"><code>Context</code><a class="anchor" href="#context" aria-label="link">#</a></h2>
+<p>A thin wrapper passed to handlers: the socket, the message, and the parsed sender/chat ids — so a handler does not have to re-derive <code>remoteJid</code> and <code>participant</code> every time.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>bot.on('messages.upsert', async ({ messages }) =&gt; {
+	for (const msg of messages) {
+		const ctx = Context.from(sock, msg)
+		console.log(ctx.chat, ctx.sender, ctx.text)
+	}
+})</code></pre></div>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="link">#</a></h2>
+<p><code>src/Framework/bot-example.ts</code> is a runnable bot using all of the above. Copy it, point <code>authFolder</code> somewhere, and <code>node dist/Framework/bot-example.js</code>.</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

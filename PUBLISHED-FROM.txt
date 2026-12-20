@@ -1,0 +1,5 @@
+Source repository: Teamolduser/khichdi
+Source commit: ca7f4488f3bd030fa1e0a312eb23969f8d1088f3
+Release workflow: Publish Release YARN
+Release run: https://github.com/Teamolduser/khichdi/actions/runs/50578450492
+Tarball: tarball/teamolduser-khichdi-1.3.0-beta.2.tgz

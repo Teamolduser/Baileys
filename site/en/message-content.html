@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-page="message-content">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message content and types — Anya Baileys</title>
+<meta name="description" content="Every content key and every message type.">
+<meta property="og:title" content="Message content and types — Anya Baileys">
+<meta property="og:description" content="Every content key and every message type.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html" class="active">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#new-message-content-keys">New message content keys</a></nav>
+    
+    <article class="prose"><h2 id="new-message-content-keys">New message content keys<a class="anchor" href="#new-message-content-keys" aria-label="link">#</a></h2>
+<p><code>sock.sendMessage</code> understands these extra content keys (they are converted into raw proto content, see <code>src/Extras/modern-messages.ts</code>):</p>
+<div class="table-scroll"><table><thead><tr><th>Key</th><th>Example</th></tr></thead><tbody><tr><td><code>question</code></td><td><code>{ question: { text: 'Favourite colour?' } }</code></td></tr><tr><td><code>questionReply</code> / <code>questionResponse</code></td><td><code>{ questionResponse: { key, text: 'blue' } }</code></td></tr><tr><td><code>statusQuestionAnswer</code> / <code>statusQuoted</code> / <code>statusStickerInteraction</code> / <code>statusNotification</code></td><td>status related replies (<code>key</code>, <code>stickerKey</code>, ...)</td></tr><tr><td><code>comment</code></td><td><code>{ comment: { targetMessageKey: key, content: { text: 'nice' } } }</code></td></tr><tr><td><code>statusMention</code></td><td><code>{ statusMention: { key } }</code> (<code>group: true</code> for group statuses)</td></tr><tr><td><code>groupStatusReaction</code></td><td><code>{ groupStatusReaction: { key, text: '🔥' } }</code></td></tr><tr><td><code>newsletterAdminInvite</code> / <code>newsletterFollowerInvite</code></td><td><code>{ newsletterAdminInvite: { newsletterJid, newsletterName, caption } }</code></td></tr><tr><td><code>scheduledCall</code> / <code>scheduledCallEdit</code></td><td><code>{ scheduledCall: { scheduledTimestampMs, callType, title } }</code></td></tr><tr><td><code>music</code></td><td><code>{ music: { songId, title, author, songUri, artworkUri } }</code> (uris must be WhatsApp / Meta hosted)</td></tr><tr><td><code>splitPayment</code> / <code>splitPaymentUpdate</code></td><td><code>{ splitPayment: { splitId, total: 900, participants: [{ jid, amount: 300 }] } }</code></td></tr><tr><td><code>paymentReminder</code></td><td><code>{ paymentReminder: { reminderId, amount: 499, payeeVpa: 'shop@upi' } }</code></td></tr><tr><td><code>addYours</code></td><td><code>{ text: 'My turn!', addYours: statusKey }</code> (also <code>messageAssociation</code>)</td></tr><tr><td><code>statusAudience</code></td><td><code>{ text: 'hi', statusAudience: 'Close friends' }</code></td></tr><tr><td><code>richLink</code></td><td><code>{ richLink: { url, title, description, image, text } }</code> - link card with your own title / description / picture</td></tr><tr><td><code>song</code></td><td><code>{ song: { audio, artwork, title, author, url } }</code> - audio with a music-style card</td></tr><tr><td><code>socialPreview</code></td><td><code>{ text: url, socialPreview: { ... } }</code> - social post metadata on a link preview (see <code>SocialMediaPostType</code>)</td></tr><tr><td><code>statusLinkPreview</code></td><td><code>{ text: url, statusLinkPreview: 1 }</code> - status link-preview style (non-negative integer)</td></tr><tr><td><code>groupMentions</code></td><td><code>{ text: 'hi', groupMentions: [{ groupJid, groupSubject }] }</code></td></tr><tr><td><code>forwardedNewsletter</code></td><td><code>{ text, forwardedNewsletter: { newsletterJid, serverMessageId, newsletterName } }</code> - &quot;Forwarded from channel&quot; header</td></tr><tr><td><code>newsletterStatus</code> / <code>groupStatusAttribution</code> / <code>statusAttributions</code></td><td>decorate a status with a channel / group reshare attribution</td></tr></tbody></table></div>
+<ul><li>Money is the <strong>human amount</strong> and the default currency is <strong>INR</strong> for message content (payment, request payment, order, product, catalog create; pass <code>currency: 'USD'</code> for another). The standalone <code>money(amount, currencyCode)</code> helper keeps upstream behaviour and requires an explicit code, e.g. <code>money(500, 'INR')</code>.</li><li><code>pollAddOption</code> and <code>eventInvite</code> use <code>PollAddOptionMessage</code> / <code>EventInviteMessage</code> from this WAProto (found under <code>proto.Message</code> or as</li></ul>
+<p>  flat <code>proto.*</code> classes). The channel-status attribution type 9 is sent as a number.</p>
+<ul><li><code>addYours</code> / <code>statusAudience</code> cannot be combined with a key that builds its own message (<code>question</code>, <code>comment</code>, ...) - an error says so.</li><li>Builders and readers are exported as well: <code>buildSplitPayment</code>, <code>readSplitPayment</code>, <code>buildPaymentReminder</code>, <code>readPaymentReminder</code>, <code>money</code>,</li></ul>
+<p>  <code>buildMusicMessage</code>, <code>readMusicMessage</code>, <code>locationSticker</code>, <code>channelSticker</code>, <code>linkSticker</code>, <code>musicSticker</code>, <code>messageSticker</code>,   <code>normalizeStickers</code>, <code>readStickers</code>, <code>encodeScheduledMessage</code>, <code>decodeScheduledMessage</code>, <code>buildScheduledMsgMetaNode</code>,   <code>buildUnscheduleProtocolMessage</code>, <code>isScheduledTimeValid</code>, <code>prepareModernMessageContent</code>.</p>
+<h3 id="example-commands">Example commands<a class="anchor" href="#example-commands" aria-label="link">#</a></h3>
+<p><code>assets/examples/example.js</code>: <code>!question</code>, <code>!comment</code>, <code>!addyours</code>, <code>!splitpay</code>, <code>!remind</code>, <code>!hd</code>, <code>!motion</code>, <code>!health &lt;number&gt;</code>, <code>!about &lt;number&gt;</code>, <code>!serverprops</code>, <code>!serverlink &lt;url&gt;</code>, <code>!nlinfo &lt;channel jid&gt;</code>, <code>!nldirectory &lt;text&gt;</code>, <code>!nlstatus &lt;channel jid&gt; &lt;text&gt;</code>, <code>!resetkey</code> (group).</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

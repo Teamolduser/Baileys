@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-page="events">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event reference — Anya Baileys</title>
+<meta name="description" content="Event reference.">
+<meta property="og:title" content="Event reference — Anya Baileys">
+<meta property="og:description" content="Event reference.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html" class="active">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span></nav>
+    
+    <article class="prose"><h1 id="event-reference">Event reference<a class="anchor" href="#event-reference" aria-label="link">#</a></h1>
+<p>Every event the socket emits, with the payload shape. <code>sock.ev.on(name, handler)</code> — the handler gets one object.</p>
+<h3 id="connection-and-credentials">Connection and credentials<a class="anchor" href="#connection-and-credentials" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Event</th><th>Payload</th><th>Fires when</th></tr></thead><tbody><tr><td><code>connection.update</code></td><td><code>{ connection, lastDisconnect, isNewLogin, qr, receivedPendingNotifications }</code></td><td>the socket connects, reconnects, or drops</td></tr><tr><td><code>creds.update</code></td><td>—</td><td>the credentials changed and should be saved (<code>saveCreds</code>)</td></tr><tr><td><code>messaging-history.set</code></td><td><code>{ chats, contacts, messages, isLatest, progress, syncType }</code></td><td>history arrives after a fresh pair</td></tr><tr><td><code>messaging-history.status</code></td><td><code>{ syncType, progress }</code></td><td>progress of the history sync</td></tr><tr><td><code>lid-mapping.update</code></td><td><code>{ mappings }</code></td><td>a new lid ↔ phone-number mapping is learned</td></tr></tbody></table></div>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) =&gt; {
+	if (qr) console.log('scan this:', qr)
+	if (connection === 'open') console.log('connected as', sock.user?.id)
+	if (connection === 'close') {
+		const code = (lastDisconnect?.error as Boom)?.output?.statusCode
+		if (code !== DisconnectReason.loggedOut) reconnect()
+	}
+})</code></pre></div>
+<h3 id="messages">Messages<a class="anchor" href="#messages" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Event</th><th>Payload</th></tr></thead><tbody><tr><td><code>messages.upsert</code></td><td><code>{ messages, type }</code> — <code>type</code> is <code>'notify'</code> for live messages, <code>'append'</code> for history</td></tr><tr><td><code>messages.update</code></td><td><code>[{ key, update }]</code> — status, edit, and receipt-like changes</td></tr><tr><td><code>messages.delete</code></td><td><code>{ keys }</code> (a revoke) or <code>{ jid, all: true }</code> (chat cleared)</td></tr><tr><td><code>message-receipt.update</code></td><td><code>[{ key, receipt }]</code> — delivery and read receipts</td></tr><tr><td><code>message-capping.update</code></td><td><code>{ … }</code> — new-chat send quota</td></tr><tr><td><code>link-preview.update</code></td><td><code>{ … }</code> — a link preview was resolved</td></tr></tbody></table></div>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>sock.ev.on('messages.upsert', ({ messages, type }) =&gt; {
+	if (type !== 'notify') return
+	for (const msg of messages) {
+		if (msg.key.fromMe) continue
+		const text = extractMessageText(msg.message) // never read .conversation directly
+		console.log(msg.key.remoteJid, text)
+	}
+})</code></pre></div>
+<h3 id="chats-and-contacts">Chats and contacts<a class="anchor" href="#chats-and-contacts" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Event</th><th>Payload</th></tr></thead><tbody><tr><td><code>chats.upsert</code></td><td><code>Chat[]</code></td></tr><tr><td><code>chats.update</code></td><td><code>Partial&lt;Chat&gt;[]</code></td></tr><tr><td><code>chats.delete</code></td><td><code>string[]</code> (jids)</td></tr><tr><td><code>contacts.upsert</code></td><td><code>Contact[]</code></td></tr><tr><td><code>contacts.update</code></td><td><code>Partial&lt;Contact&gt;[]</code></td></tr><tr><td><code>blocklist.set</code></td><td><code>{ blocklist }</code></td></tr><tr><td><code>blocklist.update</code></td><td><code>{ blocklist, type }</code></td></tr><tr><td><code>presence.update</code></td><td><code>{ id, presences }</code></td></tr><tr><td><code>settings.update</code></td><td><code>{ … }</code></td></tr></tbody></table></div>
+<h3 id="groups-and-communities">Groups and communities<a class="anchor" href="#groups-and-communities" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Event</th><th>Payload</th></tr></thead><tbody><tr><td><code>groups.upsert</code></td><td><code>GroupMetadata[]</code></td></tr><tr><td><code>groups.update</code></td><td><code>Partial&lt;GroupMetadata&gt;[]</code></td></tr><tr><td><code>group-participants.update</code></td><td><code>{ id, participants, action }</code> — <code>action</code> is <code>add</code>, <code>remove</code>, <code>promote</code>, <code>demote</code></td></tr><tr><td><code>group.member-tag.update</code></td><td><code>{ … }</code></td></tr><tr><td><code>community-owner.update</code></td><td><code>{ … }</code></td></tr></tbody></table></div>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>sock.ev.on('group-participants.update', ({ id, participants, action }) =&gt; {
+	console.log(`${participants.length} ${action} in ${id}`)
+})</code></pre></div>
+<h3 id="channels">Channels<a class="anchor" href="#channels" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Event</th><th>Payload</th></tr></thead><tbody><tr><td><code>newsletter-participants.update</code></td><td><code>{ id, author, new_role, action }</code></td></tr><tr><td><code>newsletter-settings.update</code></td><td><code>{ id, update }</code></td></tr><tr><td><code>newsletter-admin-profile.update</code></td><td><code>{ id, … }</code></td></tr><tr><td><code>limit-sharing.update</code></td><td><code>{ … }</code></td></tr></tbody></table></div>
+<h3 id="calls">Calls<a class="anchor" href="#calls" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Event</th><th>Payload</th></tr></thead><tbody><tr><td><code>call</code></td><td><code>[{ id, from, status, isVideo, date }]</code> — <code>status</code> is <code>offer</code>, <code>ringing</code>, <code>accept</code>, <code>reject</code>, <code>terminate</code></td></tr></tbody></table></div></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

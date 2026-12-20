@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-page="account-health">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account health signals — Anya Baileys</title>
+<meta name="description" content="Reachout timelock, new-chat caps and enforcement notices.">
+<meta property="og:title" content="Account health signals — Anya Baileys">
+<meta property="og:description" content="Reachout timelock, new-chat caps and enforcement notices.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html" class="active">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#account-health-signals">🛡️ Account health signals</a></nav>
+    
+    <article class="prose"><h2 id="account-health-signals">🛡️ Account health signals<a class="anchor" href="#account-health-signals" aria-label="link">#</a></h2>
+<p>WhatsApp tracks how an account reaches out to people it has never talked to, and tells its client where it stands. Reading those two signals is far more dependable than guessing a safe pause.</p>
+<p>Both are the same <code>w:mex</code> queries WA Web runs, so the answer comes from WhatsApp's server, not from a local count:</p>
+<div class="table-scroll"><table><thead><tr><th>Function</th><th>Persisted query</th><th>When it can be called</th></tr></thead><tbody><tr><td><code>fetchNewChatMessageCap()</code></td><td><code>WAWebMexFetchNewChatMessageCappingInfoJobQuery</code> (<code>27910975521856601</code>)</td><td>any time after connecting</td></tr><tr><td><code>fetchAccountReachoutTimelock()</code></td><td><code>WAWebMexFetchReachoutTimelockJobQuery</code> (<code>23983697327930364</code>)</td><td>any time after connecting</td></tr></tbody></table></div>
+<h3 id="new-chat-quota">New-chat quota<a class="anchor" href="#new-chat-quota" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const cap = await sock.fetchNewChatMessageCap()</code></pre></div>
+<p>What comes back:</p>
+<div class="table-scroll"><table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>status</code></td><td><code>NONE</code> → <code>FIRST_WARNING</code> → <code>SECOND_WARNING</code> → <code>CAPPED</code>, WhatsApp's own escalation ladder</td></tr><tr><td><code>capped</code></td><td><code>true</code> once <code>status</code> is <code>CAPPED</code>: sending to new chats is refused</td></tr><tr><td><code>warned</code></td><td><code>true</code> on both <code>FIRST_WARNING</code> and <code>SECOND_WARNING</code></td></tr><tr><td><code>unlimited</code></td><td><code>true</code> when the server sent no quota (or a negative one), so there is nothing to count down</td></tr><tr><td><code>totalQuota</code></td><td>the new-chat allowance for one cycle</td></tr><tr><td><code>usedQuota</code></td><td>how much of it the cycle has used</td></tr><tr><td><code>remaining</code></td><td><code>totalQuota - usedQuota</code>, never negative; <code>null</code> when <code>unlimited</code></td></tr><tr><td><code>cycleStart</code>, <code>cycleEnd</code></td><td>start and end of the cycle, <strong>unix seconds</strong> — multiply by 1000 for <code>new Date</code></td></tr><tr><td><code>serverTime</code></td><td>the server clock when it answered, to compare <code>cycleEnd</code> without trusting your machine's clock</td></tr><tr><td><code>oteStatus</code>, <code>mvStatus</code>, <code>subscriptionStatus</code></td><td>verification and subscription status that ride along in the answer</td></tr><tr><td><code>response</code></td><td>the raw reply, if you want a field that is not mapped yet</td></tr></tbody></table></div>
+<p>Only <strong>starting</strong> a chat with a number you have never talked to uses the quota. Replying in a conversation someone else started does not count, and neither does sending again to an existing chat.</p>
+<p>Worth knowing: this query asks for one kind of quota, <code>INDIVIDUAL_NEW_CHAT_THREAD</code> — the new-chat <strong>thread</strong> quota, not a message count. Earlier Anya builds sent <code>INDIVIDUAL_NEW_CHAT_MSG</code>, a name no WhatsApp client has, which is why the call could come back with an error or empty numbers, and returned the raw reply without the fields above. The server also pushes this state on its own as the <code>message-capping.update</code> event (the raw payload, snake_case). A send that WhatsApp refuses because of the quota (ack error <code>475</code>) raises the same event with <code>capping_status: 'CAPPED'</code>, the <code>jid</code> and the <code>messageId</code> of the rejected message, and is never retried.</p>
+<h3 id="reachout-timelock">Reachout timelock<a class="anchor" href="#reachout-timelock" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const lock = await sock.fetchAccountReachoutTimelock()</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>isActive</code></td><td>the account is currently restricted from contacting new people</td></tr><tr><td><code>timeEnforcementEnds</code></td><td>a <code>Date</code> for when the restriction lifts, <code>undefined</code> when the server sends <code>0</code></td></tr><tr><td><code>enforcementType</code></td><td>the reason — <code>BIZ_QUALITY</code> is quality-based, <code>BIZ_COMMERCE_VIOLATION_*</code> are policy categories</td></tr></tbody></table></div>
+<p>Calling it also emits <code>connection.update</code>, so one call informs the whole bot. The state also arrives unasked:</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>sock.ev.on('connection.update', ({ reachoutTimeLock }) =&gt; {
+  if (reachoutTimeLock?.isActive) stopSending()
+})</code></pre></div>
+<h3 id="using-it-as-a-guard">Using it as a guard<a class="anchor" href="#using-it-as-a-guard" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const guard = async () =&gt; {
+  const lock = await sock.fetchAccountReachoutTimelock()
+  if (lock.isActive) return { send: false, reason: 'reachout timelock until ' + lock.timeEnforcementEnds }
+
+  const cap = await sock.fetchNewChatMessageCap()
+  if (cap.capped) return { send: false, reason: 'new-chat quota used up until ' + new Date(cap.cycleEnd * 1000) }
+  if (cap.warned) return { send: false, reason: 'WhatsApp has already warned this account: ' + cap.status }
+  if (cap.remaining !== null &amp;&amp; cap.remaining &lt; 10) return { send: false, reason: 'only ' + cap.remaining + ' left in this cycle' }
+
+  return { send: true, remaining: cap.remaining }
+}</code></pre></div>
+<p>Check before a round and again every batch — <code>SECOND_WARNING</code> is the last state before the quota lands, so stopping there is the difference between a pause and a block.</p>
+<div class="alert alert-note"><span class="alert-label">note</span><p>Bulk sending through an unofficial client is outside WhatsApp's Terms of Service, whatever the recipients agreed to. The sanctioned route for opt-in bulk sending is the WhatsApp Business Platform. These signals reduce the chance of tripping an automatic limit; they do not make an account safe.</p></div>
+<hr></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

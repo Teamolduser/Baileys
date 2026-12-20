@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-page="upstream-december-2026">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upstream sync — December 2026 — Anya Baileys</title>
+<meta name="description" content="Every WhiskeySockets/Baileys commit from December 2026, what was added here and what was skipped, with the reason.">
+<meta property="og:title" content="Upstream sync — December 2026 — Anya Baileys">
+<meta property="og:description" content="Every WhiskeySockets/Baileys commit from December 2026, what was added here and what was skipped, with the reason.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html" class="active">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#added">Added</a><a href="#skipped-with-the-reason">Skipped, with the reason</a><a href="#what-the-migration-notes-say">What the migration notes say</a><a href="#earlier-months">Earlier months</a></nav>
+    
+    <article class="prose"><h1 id="upstream-sync-whiskeysocketsbaileys-december-2026">Upstream sync — WhiskeySockets/Baileys, December 2026<a class="anchor" href="#upstream-sync-whiskeysocketsbaileys-december-2026" aria-label="link">#</a></h1>
+<p>What WhiskeySockets shipped in December 2026, and what happened to each change in this fork. Upstream moved to a <strong>monorepo with a Rust core</strong> in v7.1.0, so a good part of December is an architecture change rather than a patch.</p>
+<h2 id="added">Added<a class="anchor" href="#added" aria-label="link">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>Upstream commit</th><th>What it does</th><th>Where it lives here</th></tr></thead><tbody><tr><td><code>a1ace04</code></td><td><strong>fix(app-state): stop sync work from a closed connection</strong> — a connection counter invalidates in-flight app-state syncs, so a reconnect cannot keep writing stale pages</td><td><code>src/Socket/chats.ts</code>: <code>appStateConnection</code>, <code>isAppStateConnectionActive()</code>, the <code>resyncAppState</code> loop guard, <code>assertPatchConnection()</code> on the patch path, and the increment on <code>connection.update</code> → <code>close</code></td></tr></tbody></table></div>
+<h2 id="skipped-with-the-reason">Skipped, with the reason<a class="anchor" href="#skipped-with-the-reason" aria-label="link">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>Upstream commit(s)</th><th>What it is</th><th>Why it is not here</th></tr></thead><tbody><tr><td><code>8aa776c</code>, <code>65c39a6</code></td><td>The Noise session and app-state page processing moved into a <strong>Rust core</strong> (<code>packages/baileys</code> + native bindings)</td><td>This fork is a single TypeScript package. Porting it would mean shipping a native binary and rewriting the socket, not applying a patch</td></tr><tr><td><code>f8a483a</code></td><td>Proto release tooling: <code>packages/proto/scripts/update.mjs</code> now emits revisioned data</td><td>That <code>protococktail</code> tooling does not exist here; this fork regenerates the proto with <code>pbjs</code>/<code>pbts</code> (<code>WAProto/fix-imports.js</code>)</td></tr><tr><td><code>2a30322</code></td><td>Release workflows for the monorepo (<code>core-release.yml</code>, <code>libsignal-release.yml</code>)</td><td>This fork publishes one package through its own <code>publish-release*.yml</code></td></tr><tr><td><code>14e169f</code></td><td>Test-only: isolate lifecycle auth state in memory</td><td>Written against the Rust harness</td></tr><tr><td><code>84ada74</code>, <code>b86a5a9</code>, <code>ae39ce7</code>, <code>39ee2f4</code>, <code>eb22be4</code>, <code>18e2c5f</code>, <code>f352e5c</code>, <code>0c83ea4</code>, <code>defcf1d</code>, <code>2f3dc19</code>, <code>c6dc0c9</code>, <code>d1677b3</code>, <code>cb8bf90</code>, <code>cfa5fd0</code>, <code>1dcd33a</code>, <code>559997e</code>, <code>295b5c9</code></td><td>README, docs navigation, logo and Discord links</td><td>Documentation for the monorepo. The one piece of real information in them — the migration paths — is below</td></tr><tr><td><code>b8ea761</code>, <code>185e605</code>, <code>94d544c</code>, <code>a829688</code>, <code>67ddb76</code>, <code>1ed67f8</code></td><td>Merge commits</td><td>Nothing of their own</td></tr></tbody></table></div>
+<h2 id="what-the-migration-notes-say">What the migration notes say<a class="anchor" href="#what-the-migration-notes-say" aria-label="link">#</a></h2>
+<p>Upstream's December README edits boil down to three things, kept here so the links are not lost:</p>
+<ul><li><strong>Do not install from <code>master</code>.</strong> Use the npm releases; they are regular now.</li><li><strong>v7.0.x migration:</strong> &lt;https://baileys.wiki/migration/v7&gt;</li><li><strong>v7.1.x migration:</strong> &lt;https://baileys.wiki/migration/v7-1-0&gt; — the release that introduced the Rust core.</li></ul>
+<p>This fork is on its own version line (<code>1.0.0-beta.x</code>) and does not follow those migrations; the links are here only so a reader coming from upstream knows where to look.</p>
+<h2 id="earlier-months">Earlier months<a class="anchor" href="#earlier-months" aria-label="link">#</a></h2>
+<p>For November and the commits before it — the <code>&lt;status&gt;</code> stanza ack (<code>#2958</code>), the <code>a.whatsapp.net</code> placeholder media host (<code>#2900</code>, which was already handled here), the WhatsApp Web revision bumps and the copyright year — see the &quot;WhiskeySockets sync&quot; section of the README.</p></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

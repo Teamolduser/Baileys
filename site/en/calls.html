@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-page="calls">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calls and screen sharing — Anya Baileys</title>
+<meta name="description" content="Group calls, queues and screen sharing.">
+<meta property="og:title" content="Calls and screen sharing — Anya Baileys">
+<meta property="og:description" content="Group calls, queues and screen sharing.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html" class="active">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#call-queues-screen-sharing-and-group-calls">🎧 Call queues, screen sharing and group calls</a></nav>
+    
+    <article class="prose"><h2 id="call-queues-screen-sharing-and-group-calls">🎧 Call queues, screen sharing and group calls<a class="anchor" href="#call-queues-screen-sharing-and-group-calls" aria-label="link">#</a></h2>
+<p>These options belong to the media-call methods of the unified <code>voip</code> client — <code>voip.call()</code>, <code>voip.callGroup()</code> and <code>voip.joinGroupCall()</code> (the Elaina-style engine). See the <a href="#unified-voip-api">unified VoIP API</a> note about switching engines, and Voice calling for the basics.</p>
+<h3 id="audio-queue">Audio queue<a class="anchor" href="#audio-queue" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const voip = await sock.makeVoipClient()
+
+const call = await voip.call('628123456789', {
+  playlist: ['intro.mp3', 'song.mp3'],
+  idleGraceMs: 30000,   // wait this long after the queue runs dry before hanging up
+  durationMs: 0         // 0 = no fixed length, the queue decides
+})
+
+call.enqueue('next-track.mp3')   // add a track while the call is running
+call.queued()                    // tracks still waiting
+call.nowPlaying()                // the track being played
+call.skip()                      // jump to the next track</code></pre></div>
+<p>By default the call ends once the queue is empty, after <code>idleGraceMs</code> (0 unless you set it); pass <code>endWhenQueueEmpty: false</code> to keep it open until you end it. Sources can be files, URLs or anything ffmpeg reads.</p>
+<h3 id="video-queue">Video queue<a class="anchor" href="#video-queue" aria-label="link">#</a></h3>
+<p>One-to-one and group calls both accept video. Frames come from ffmpeg just like the audio does, so the video source can be a file, a URL, a still image or a <code>lavfi:</code> generator.</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const call = await voip.call('628123456789', {
+  video: true,
+  videoPlaylist: ['clip.mp4'],
+  playlist: ['song.mp3'],
+  durationMs: 0
+})
+
+call.on('videotrack', track =&gt; console.log('now showing', track))</code></pre></div>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const call = await voip.callGroup('12345-67890@g.us', {
+  video: true,
+  videoPlaylist: ['clip.mp4']
+})</code></pre></div>
+<p>Video has its own queue, separate from the audio queue: <code>playVideo</code>, <code>enqueueVideo</code>, <code>skipVideo</code>, <code>queuedVideo</code> and <code>nowPlayingVideo</code>, with the <code>videotrack</code> and <code>videotrackend</code> events. The rule for ending the call stays tied to the audio queue, so the call ends when the audio runs out, not when the pictures do.</p>
+<p>A still image is looped rather than shown for a single frame, which makes it an easy way to send a steady card:</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>await voip.call('628123456789', { video: true, videoSource: './poster.jpg', playlist: ['song.mp3'] })</code></pre></div>
+<p>The engine picks the resolution and frame rate when the call connects, and the feeder scales to fit, padding so the aspect ratio is kept. Frames go to the WASM encoder as I420. When the queue runs dry the last frame is held instead of cutting to black, so a stall reads as a frozen picture, not a flicker.</p>
+<p>Audio and video are two ffmpeg processes with two different clocks. Playing the same file through both will drift apart; if you need the two locked together, give the file to <code>playlist</code> only and keep the picture a still image.</p>
+<h3 id="screen-sharing">Screen sharing<a class="anchor" href="#screen-sharing" aria-label="link">#</a></h3>
+<p>The same video, sent as a screen share rather than as a camera. It is a separate WASM entry point, so the receiver sees it labelled as a shared screen instead of as if the bot turned its camera on.</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const call = await voip.call('628123456789', {
+  screenShare: true,
+  videoPlaylist: ['slide.png'],
+  playlist: ['narration.mp3']
+})</code></pre></div>
+<p><code>screenShare: true</code> already implies <code>video: true</code>. Switch it on and off mid-call with <code>call.startScreenShare()</code> and <code>call.stopScreenShare()</code>; <code>call.isScreenShare()</code> reports which one is live.</p>
+<p>Which is better depends on what you send, and both are worth testing on a real call:</p>
+<ul><li><strong>Screen share</strong> suits still content — slides, lyrics, a single card. The encoder favours sharpness over motion, and a 16:9 source is not forced into a portrait camera frame.</li><li><strong>The camera path</strong> suits moving pictures and reaches everyone. Screen sharing is gated by <code>calling_screen_share_milestone_version</code>: a recipient on an older WhatsApp gets an &quot;please update&quot; dialog instead of your content. Groups also cap how many participants may share, and usually only one may share at a time.</li></ul>
+<h3 id="group-calls">Group calls<a class="anchor" href="#group-calls" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const call = await voip.callGroup('12345-67890@g.us', {
+  playlist: ['one.mp3', 'two.mp3'],
+  idleGraceMs: 30000,
+  durationMs: 0
+})</code></pre></div>
+<p><code>callGroup</code> reads the member list from the group's metadata, resolves each member's LID and devices, then calls them all. Pass <code>participants</code> to call only some of them, or <code>metadata</code> if you already have it and want to skip the fetch.</p>
+<p>To join a call somebody else started, hand <code>joinGroupCall</code> what the incoming offer says:</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>const call = await voip.joinGroupCall({
+  callId,
+  callCreatorJid,
+  groupJid,
+  playlist: ['one.mp3']
+})</code></pre></div>
+<p>The queue behaves the same in a group call as in a one-to-one call.</p>
+<p>Media is produced by ffmpeg: Anya uses the bundled <code>ffmpeg-static</code> binary when it exists and falls back to <code>ffmpeg</code> on the <code>PATH</code>; set <code>ffmpegPath</code> on the client to point at a specific binary. The VoIP resources (<code>whatsapp.wasm</code>, <code>loader.js</code>, <code>worker-modules.js</code>) are WhatsApp Web's own files, carried byte for byte; <code>npm run verify:assets</code> re-checks their checksums.</p>
+<hr></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

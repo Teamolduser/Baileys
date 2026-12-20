@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-page="native-flow">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native flow payloads — Anya Baileys</title>
+<meta name="description" content="Raw native-flow examples without the builders.">
+<meta property="og:title" content="Native flow payloads — Anya Baileys">
+<meta property="og:description" content="Raw native-flow examples without the builders.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html" class="active">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#direct-native-flow-examples-without-helper-builders">Direct Native Flow examples (without helper builders)</a></nav>
+    
+    <article class="prose"><h2 id="direct-native-flow-examples-without-helper-builders">Direct Native Flow examples (without helper builders)<a class="anchor" href="#direct-native-flow-examples-without-helper-builders" aria-label="link">#</a></h2>
+<p>These examples construct and send the payload directly. They do <strong>not</strong> call Anya's <code>generateCombinedButtons()</code> or Elaina's <code>new Button(sock)</code> builder. <code>jid</code> must be the destination JID and <code>sock</code> must be an authenticated, connected socket.</p>
+<h3 id="anya-direct-native-flow-payload">Anya: direct native-flow payload<a class="anchor" href="#anya-direct-native-flow-payload" aria-label="link">#</a></h3>
+<p>Anya's <code>src/Addons/interactive-message.ts</code> defines the native-flow payload fields used below. The helper examples send the returned <code>interactiveMessage</code> object as the message content; this example constructs that same content shape inline:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>await sock.sendMessage(jid, {
+  body: { text: 'Choose an option' },
+  footer: { text: 'Anya Bot' },
+  nativeFlowMessage: {
+    buttons: [
+      {
+        name: 'quick_reply',
+        buttonParamsJson: JSON.stringify({
+          display_text: 'Ping',
+          id: '.ping',
+        }),
+      },
+      {
+        name: 'cta_url',
+        buttonParamsJson: JSON.stringify({
+          display_text: 'Open Website',
+          url: 'https://example.com',
+          merchant_url: 'https://example.com',
+        }),
+      },
+      {
+        name: 'cta_copy',
+        buttonParamsJson: JSON.stringify({
+          display_text: 'Copy Code',
+          copy_code: 'ABC123',
+        }),
+      },
+    ],
+    messageParamsJson: '',
+  },
+})</code></pre></div>
+<p>This is the raw content shape used by the Anya helper. If your application is calling a different Baileys API/version, check that version's <code>sendMessage()</code> accepted content types before using this exact call.</p>
+<h3 id="elaina-direct-native-flow-payload-and-relay">Elaina: direct native-flow payload and relay<a class="anchor" href="#elaina-direct-native-flow-payload-and-relay" aria-label="link">#</a></h3>
+<p>Elaina's <code>Button</code> builder creates a full WhatsApp message with <code>generateWAMessageFromContent()</code> and relays it with the <code>biz</code> / <code>native_flow</code> additional nodes. To do that directly, use the same lower-level steps without <code>new Button(sock)</code>:</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { generateWAMessageFromContent } from '../../lib/index.js'
+
+const message = await generateWAMessageFromContent(
+  jid,
+  {
+    interactiveMessage: {
+      body: { text: 'Choose an option' },
+      footer: { text: 'Elaina native-flow demo' },
+      nativeFlowMessage: {
+        messageParamsJson: '{}',
+        buttons: [
+          {
+            name: 'quick_reply',
+            buttonParamsJson: JSON.stringify({
+              display_text: 'Ping',
+              id: '.ping',
+            }),
+          },
+          {
+            name: 'cta_url',
+            buttonParamsJson: JSON.stringify({
+              display_text: 'Open Website',
+              url: 'https://example.com',
+              merchant_url: 'https://example.com',
+            }),
+          },
+        ],
+      },
+    },
+  },
+  {},
+)
+
+await sock.relayMessage(message.key.remoteJid, message.message, {
+  messageId: message.key.id,
+  additionalNodes: [
+    {
+      tag: 'biz',
+      attrs: {},
+      content: [
+        {
+          tag: 'interactive',
+          attrs: { type: 'native_flow', v: '1' },
+          content: [
+            { tag: 'native_flow', attrs: { v: '9', name: 'mixed' } },
+          ],
+        },
+      ],
+    },
+  ],
+})</code></pre></div>
+<p><strong>Path note:</strong> the import above matches the relative path from <code>assets/buttonsbuilder/MessageBuilder.js</code>. If this code lives in another directory, adjust the relative import to the project's exported <code>generateWAMessageFromContent</code> entry. Elaina's builder also adds context and payload options; include those explicitly if your use case needs them.</p>
+<h3 id="which-one-should-i-use">Which one should I use?<a class="anchor" href="#which-one-should-i-use" aria-label="link">#</a></h3>
+<ul><li>Use Anya's inline payload when you want to construct the native-flow content directly with <code>sock.sendMessage()</code>.</li><li>Use Elaina's lower-level <code>generateWAMessageFromContent()</code> + <code>sock.relayMessage()</code> path when you need to reproduce the builder's native-flow relay metadata without instantiating <code>Button</code>.</li><li>These are direct-payload examples, not proof that WhatsApp renders every button type identically on every client. Test with the target WhatsApp clients.</li></ul></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

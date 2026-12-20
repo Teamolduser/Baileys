@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-page="troubleshooting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting — Anya Baileys</title>
+<meta name="description" content="Troubleshooting.">
+<meta property="og:title" content="Troubleshooting — Anya Baileys">
+<meta property="og:description" content="Troubleshooting.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html" class="active">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span></nav>
+    
+    <article class="prose"><h1 id="troubleshooting">Troubleshooting<a class="anchor" href="#troubleshooting" aria-label="link">#</a></h1>
+<h3 id="connection">Connection<a class="anchor" href="#connection" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>405</code> / <code>428</code> right after connect</td><td>the pinned WhatsApp Web version is stale</td><td><code>node scripts/update-version.ts</code>, or wait for the daily <code>update-version</code> workflow</td></tr><tr><td><code>401</code> / <code>device_removed</code></td><td>the session was logged out from the phone</td><td>delete the auth folder and pair again</td></tr><tr><td><code>Stream Errored (conflict)</code></td><td>the same credentials are used by two processes</td><td>one auth folder per running bot, always</td></tr><tr><td><code>Connection Closed (515)</code></td><td>expected right after pairing</td><td>reconnect once; do not treat it as an error</td></tr><tr><td>QR keeps refreshing</td><td>the phone never completes the scan</td><td>check the clock on the phone; pairing codes expire quickly</td></tr><tr><td><code>ENOTFOUND</code> / proxy errors</td><td>egress blocked</td><td>allow <code>*.whatsapp.net</code>, <code>*.whatsapp.com</code>, <code>web.whatsapp.com</code></td></tr></tbody></table></div>
+<h3 id="pairing">Pairing<a class="anchor" href="#pairing" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>409</code> when requesting a code</td><td>a code was already requested and is still pending</td><td>wait for it to expire, then request again</td></tr><tr><td>The phone never shows the prompt</td><td>the IQ fired before <code>pair-device</code> arrived</td><td>use <code>createPairingQueue</code> from <code>src/Addons/pairing-fix.ts</code></td></tr><tr><td>Code is not 8 characters</td><td>custom codes must be 8 uppercase letters/digits</td><td><code>'ANYA1234'</code>, not <code>'anya'</code></td></tr><tr><td><code>Socket is required</code></td><td>a helper was called with <code>undefined</code> instead of the socket</td><td>pass <code>sock</code> — most extras take it as the first argument</td></tr></tbody></table></div>
+<h3 id="messages">Messages<a class="anchor" href="#messages" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td>Messages arrive but never decrypt</td><td>pre-keys missing — the auth state was copied without <code>pre-key</code> records</td><td>migrate with <code>migrateAuthState</code>, never copy only <code>creds.json</code></td></tr><tr><td><code>conversation</code> is empty</td><td>the message is wrapped (ephemeral, view-once, edited)</td><td><code>extractMessageContent</code> / <code>extractMessageText</code></td></tr><tr><td>Sends hang on status updates</td><td>the <code>w:mex</code> status endpoint changed</td><td>see <a href="docs/wiki/message-content.md">Message content</a></td></tr><tr><td>Button or AIRich renders differently</td><td>the client validates payloads, not us</td><td>send one to a test number before shipping</td></tr><tr><td><code>Cannot read properties of undefined (reading 'undefined')</code> when replying</td><td>the quoted key came from a different message</td><td>quote <code>msg.key</code>, not a key you built</td></tr><tr><td>The bot replies in every group except one</td><td>that group has <code>announcement</code> on and the bot is not an admin</td><td>check <code>groupMetadata(jid).announce</code>, then promote the bot</td></tr></tbody></table></div>
+<h3 id="identity">Identity<a class="anchor" href="#identity" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td>The id looks like a lid, not a phone number</td><td>newer accounts are addressed by lid</td><td>read <code>participantAlt</code> / <code>senderPn</code>, or use <code>splitJidsByType</code></td></tr><tr><td>A jid you built silently fails</td><td>the number is not on WhatsApp</td><td><code>sock.onWhatsApp(number)</code> first</td></tr><tr><td>Group members show different ids than before</td><td>lid migration in progress</td><td>map through <code>lid-mapping.update</code>, do not rewrite stored jids</td></tr></tbody></table></div>
+<h3 id="build-and-runtime">Build and runtime<a class="anchor" href="#build-and-runtime" aria-label="link">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>Cannot find module 'better-sqlite3'</code></td><td>Node &lt; 22, or the native module was not rebuilt</td><td><code>npm rebuild better-sqlite3</code></td></tr><tr><td><code>ERR_MODULE_NOT_FOUND</code> after a local build</td><td><code>tsc</code> ran without <code>tsc-esm-fix</code></td><td><code>npm run build</code> (it runs both)</td></tr><tr><td>Tests fail with <code>createRequireEsmError</code></td><td>jest ran without the ESM flag</td><td><code>npm test</code> (the script sets <code>--experimental-vm-modules</code>)</td></tr><tr><td>Not sure whether your build really works</td><td>—</td><td><code>node scripts/live-check.mjs --check 1..4</code> on a paired number; see <code>docs/live-test.md</code></td></tr><tr><td>Migrated backends but the bot still asks for a QR</td><td>creds were copied but not saved</td><td>pass the adapter to <code>migrateAuthState</code>, or call <code>saveCreds()</code></td></tr></tbody></table></div></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

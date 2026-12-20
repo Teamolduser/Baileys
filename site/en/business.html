@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-page="business">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business, catalog and labels — Anya Baileys</title>
+<meta name="description" content="Business, catalog and labels.">
+<meta property="og:title" content="Business, catalog and labels — Anya Baileys">
+<meta property="og:description" content="Business, catalog and labels.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
+  <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Anya Baileys</span></a>
+  <span class="version">v1.3.0-beta.2</span>
+  <div class="topbar-actions">
+    <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
+    <a class="ghlink" href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" data-sidebar>
+    <nav><a href="./index.html">Overview</a><a href="./getting-started.html">Getting started</a><a href="./sessions.html">Session storage</a><a href="./pairing.html">Pairing code</a><a href="./messages.html">Messages</a><a href="./builder.html">MessageBuilder</a><a href="./newsletter.html">Newsletter</a><a href="./groups.html">Groups</a><a href="./examples.html">Examples</a><a href="./api.html">API reference</a><a href="./account-health.html">Account health signals</a><a href="./auth-state.html">Auth state adapters</a><a href="./auth-examples.html">Auth state examples</a><a href="./chat-themes-and-stickers.html">Chat themes, audio stickers and presence</a><a href="./calls.html">Calls and screen sharing</a><a href="./interactive-v2.html">V2 interactive names</a><a href="./message-content.html">Message content and types</a><a href="./messagebuilder.html">MessageBuilder and AIRich</a><a href="./native-flow.html">Native flow payloads</a><a href="./socket-methods.html">Socket methods</a><a href="./store.html">Store APIs</a><a href="./voip.html">VoIP</a><a href="./webview.html">In-app HTML webview</a><a href="./anchor-guard.html">AnchorGuard</a><a href="./ad-reply.html">External ad reply</a><a href="./link-previews.html">Rich link cards and status previews</a><a href="./a2ui.html">A2UI cards</a><a href="./message-types.html">Message types</a><a href="./content-keys.html">Message content keys</a><a href="./modern-messages.html">Modern message API</a><a href="./scheduled-messages.html">Scheduled messages</a><a href="./communities.html">Communities</a><a href="./chat-state.html">Chat state, labels and history</a><a href="./privacy.html">Privacy and disappearing messages</a><a href="./presence.html">Presence and read receipts</a><a href="./profile-photos.html">Profile photos</a><a href="./business.html" class="active">Business, catalog and labels</a><a href="./channels.html">Channel administration</a><a href="./calls-deep.html">Calls in depth</a><a href="./events.html">Event reference</a><a href="./socket-config.html">Socket config reference</a><a href="./framework.html">Framework</a><a href="./internals.html">Internals</a><a href="./useful-exports.html">Useful exports</a><a href="./updating-version.html">Updating the WhatsApp Web version</a><a href="./upstream-december-2026.html">Upstream sync — December 2026</a><a href="./behaviour-changes.html">Notable behaviour changes</a><a href="./migration.html">Coming from upstream Baileys</a><a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <div class="sidebar-foot">
+      <a href="https://www.npmjs.com/package/@teamolduser/khichdi" rel="noreferrer">npm</a>
+      <a href="https://github.com/Teamolduser/khichdi/blob/main/EXPERIMENTAL.md" rel="noreferrer">EXPERIMENTAL.md</a>
+    </div>
+  </aside>
+  <main id="content">
+    <nav class="toc"><span class="toc-title">On this page</span></nav>
+    
+    <article class="prose"><h1 id="business-catalog-and-labels">Business, catalog and labels<a class="anchor" href="#business-catalog-and-labels" aria-label="link">#</a></h1>
+<p>Business accounts get product and label calls on top of the normal surface.</p>
+<h3 id="products">Products<a class="anchor" href="#products" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const { products } = await sock.getCatalog({ jid: businessJid })
+await sock.productCreate({ name: 'Anya Pro', price: 900, currency: 'INR', … })
+await sock.productUpdate(productId, { price: 1200 })
+await sock.productDelete([productId])</code></pre></div>
+<p>Prices are in the smallest unit of the currency (<code>900</code> = ₹9.00 for INR, <code>900</code> = $9.00 for USD) — the same <code>offset</code> convention <code>money()</code> from the payment extras uses.</p>
+<h3 id="profile-and-quick-replies">Profile and quick replies<a class="anchor" href="#profile-and-quick-replies" aria-label="link">#</a></h3>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>await sock.updateProfileStatus('Back at 6')
+await sock.updateProfileName('Support bot')
+await sock.updateBusinessProfile({ address: '…', email: '…', description: '…' })
+
+await sock.addOrEditQuickReply({ shortcut: '/hours', message: 'We are open 9–6 IST' })
+const replies = await sock.getQuickReply()</code></pre></div>
+<h3 id="group-member-labels">Group member labels<a class="anchor" href="#group-member-labels" aria-label="link">#</a></h3>
+<p>Member labels are the business tags shown next to a participant:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>await sock.updateMemberLabel(jid, 'VIP')
+await sock.updateMemberLabel(jid, '')   // clear</code></pre></div>
+<h3 id="business-agents-and-chat-assignment">Business agents and chat assignment<a class="anchor" href="#business-agents-and-chat-assignment" aria-label="link">#</a></h3>
+<p>A WhatsApp Business account can hand chats to its agents (linked devices). The directory arrives with the <code>regular</code> app-state sync; a read rebuilds it from a resync when the store predates it, and rejects with <code>409</code> if it is still not synchronised.</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>const agents = await sock.getAgents()                  // BusinessAgent[]: id, name, deviceId, deleted, isMe
+const owner = await sock.getChatAssignment(chatJid)    // the assigned agent, or undefined
+const chats = await sock.getAssignedChats(agents[0])   // chat JIDs; takes an agent or its id
+
+await sock.assignChat(chatJid, agents[0])              // assign or transfer
+await sock.unassignChat(chatJid)                       // clear the assignment
+
+sock.ev.on('agent.update', agent =&gt; {})                // BusinessAgentUpdate: a BusinessAgent plus `removed`
+sock.ev.on('chat-assignment.update', ({ jid, agentId }) =&gt; {})   // agentId '' means cleared</code></pre></div>
+<p><code>getAgents()</code> also lists soft-deleted devices, check <code>agent.deleted</code>. <code>deviceId</code> is <code>0</code> for the primary device and <code>-1</code> when unknown.</p>
+<p>Catalog writes on WhatsApp Web go to Facebook's GraphQL API with the business's ad-account token. <code>src/Socket/business-graphql.ts</code> implements that token flow: <code>makeBusinessGraphQLClient</code> sends a silent nonce request, waits for the <code>wa_ad_account_nonce</code> push, exchanges the nonce for the token, caches it, and retries once when the nonce is rejected (432). Its helpers are <code>makeSilentNonceRequest</code>, <code>makeAccessTokenRequest</code>, <code>parseAccessTokenResponse</code>, <code>isFacebookGraphQLAuthError</code> and the constant <code>FACEBOOK_GRAPHQL_ENDPOINT</code>. Nothing in the socket calls it yet, so it does not run in a normal session.</p>
+<h3 id="re-fetching-expired-media">Re-fetching expired media<a class="anchor" href="#re-fetching-expired-media" aria-label="link">#</a></h3>
+<p>Media URLs expire. Re-request instead of re-downloading from a saved URL:</p>
+<div class="code-block"><span class="code-lang">ts</span><button class="copy" type="button" data-copy>copy</button><pre><code>await sock.updateMediaMessage({ key: msg.key, message: msg.message })</code></pre></div></article>
+    <footer class="page-foot">
+      <p>Anya Baileys documentation. Source on <a href="https://github.com/Teamolduser/khichdi" rel="noreferrer">GitHub</a>.</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>
