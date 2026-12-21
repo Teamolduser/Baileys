@@ -9,7 +9,7 @@
 <a href="https://www.npmjs.com/package/@teamolduser/khichdi"><img alt="npm" src="https://img.shields.io/npm/v/@teamolduser/khichdi?style=for-the-badge&logo=npm&labelColor=161b22&color=cb3837" /></a>
 <a href="https://www.npmjs.com/package/@teamolduser/khichdi"><img alt="downloads" src="https://img.shields.io/npm/dm/@teamolduser/khichdi?style=for-the-badge&logo=npm&labelColor=161b22&color=cb3837" /></a>
 <a href="https://github.com/Teamolduser/khichdi/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/Teamolduser/khichdi?style=for-the-badge&logo=github&labelColor=161b22" /></a>
-<a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3da639?style=for-the-badge&labelColor=161b22" /></a>
+<a href="../LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3da639?style=for-the-badge&labelColor=161b22" /></a>
 <a href="https://nodejs.org"><img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522-339933?style=for-the-badge&logo=node.js&labelColor=161b22" /></a>
 <a href="#"><img alt="esm" src="https://img.shields.io/badge/module-ESM-f7df1e?style=for-the-badge&logo=javascript&labelColor=161b22&logoColor=black" /></a>
 
@@ -115,10 +115,14 @@ Everything is TypeScript, ships with its own types, and is tested by `npm run te
   - [🔌 Connecting an account](#-connecting-an-account)
   - [💾 Sessions and auth state](#-sessions-and-auth-state)
     - [Picking an adapter](#picking-an-adapter)
+    - [PostgreSQL: which adapter](#postgresql-which-adapter)
+    - [TLS defaults per adapter](#tls-defaults-per-adapter)
     - [Sessions in one database](#sessions-in-one-database)
     - [Moving credentials to another backend](#moving-credentials-to-another-backend)
   - [📡 Handling events](#-handling-events)
   - [💬 Sending messages](#-sending-messages)
+    - [Albums, status mentions and scheduled messages](#albums-status-mentions-and-scheduled-messages)
+    - [Stickers with sound (audio stickers)](#stickers-with-sound-audio-stickers)
   - [👥 Groups](#-groups)
   - [🏘️ Communities](#-communities)
   - [💬 Chats](#-chats)
@@ -750,6 +754,100 @@ await sock.sendPresenceUpdate('composing', jid)                // composing | re
 const business = await sock.getBusinessProfile(jid)
 await sock.updateBusinessProfile({ description: 'We sell things' })
 ```
+
+### Albums, status mentions and scheduled messages
+
+**Album** — 2 ya usse zyada media ek saath, WhatsApp ek album bubble me dikhata hai:
+
+```ts
+await sock.sendMessage(jid, {
+	album: [
+		{ image: { url: './a.jpg' }, caption: 'first' },
+		{ video: { url: './b.mp4' } },
+		{ image: { url: './c.jpg' } }
+	]
+})
+```
+
+**Album / HD / poll child** — ek media ko kisi parent message ka child banao (`association` ya `albumParentKey`):
+
+```ts
+// album ka child
+await sock.sendMessage(jid, {
+	image: { url: './a.jpg' },
+	association: { type: 'MEDIA_ALBUM', parent: albumMessage }
+})
+
+// sirf parent key se
+await sock.sendMessage(jid, { image: { url: './a.jpg' }, albumParentKey: albumMessage.key })
+
+// HD copy (image ya video hi chalega)
+await sock.sendMessage(jid, { image: { url: './a.jpg' }, association: { type: 'HD', parent: albumMessage } })
+```
+
+Types: `MEDIA_ALBUM`, `HD` (`HD_IMAGE_DUAL_UPLOAD` / `HD_VIDEO_DUAL_UPLOAD`), `HD_VIDEO_DUAL_UPLOAD`,
+`HEVC_VIDEO_DUAL_UPLOAD`, `MEDIA_POLL`, `BOT_PLUGIN`, `EVENT_COVER_IMAGE`, `STATUS_POLL`. Galat content par
+(error 400): `HD` ko image/video, `*_VIDEO_DUAL_UPLOAD` ko video, `MEDIA_POLL` ko image chahiye. `association` aur
+`albumParentKey` dono ek saath dena error hai.
+
+**Status mentions** — `status@broadcast` post me logon/groups ko mention karo (max **5**):
+
+```ts
+await sock.sendMessage('status@broadcast', { text: 'launch day 🚀' }, {
+	statusJidList: ['919876543210@s.whatsapp.net'],
+	statusMentions: ['919876543210@s.whatsapp.net', '120363000000000000@g.us']
+})
+```
+
+Sirf `status@broadcast` par allowed hai; user/group JIDs ke alawa kuch bheja to 400.
+
+**Scheduled message** — future time ke liye schedule karo (`Date` ya unix seconds):
+
+```ts
+await sock.sendMessage(jid, { text: 'good morning ☀️' }, {
+	scheduledTimestamp: Math.floor(Date.now() / 1000) + 60   // 1 minute baad
+})
+
+await sock.sendMessage(jid, { text: 'later' }, { scheduledTimestamp: new Date(Date.now() + 3600_000) })
+```
+
+Sirf individual chat aur group me; past time, channel/status/broadcast par 400. Message reveal key ke saath
+encrypt hota hai aur `<meta type="scheduled_message">` node ke saath jata hai. Cancel karne ke liye
+`Extras/scheduled-message.ts` ka `buildUnscheduleProtocolMessage(key)` use karo.
+
+### Stickers with sound (audio stickers)
+
+Sticker ke saath chhota sound clip bhejo — WhatsApp use `audioStickerMessage` (field 134) me wrap karta hai, aur tap
+karne par sound bajta hai.
+
+```ts
+// `sound` — WA Web ke limits lagte hain: Ogg Opus ya MP4/M4A, max 1 MB, max 30 s
+await sock.sendMessage(jid, {
+	sticker: { url: './cat.webp' },
+	sound: { url: './meow.ogg' },
+	audioEmoji: '🐱'
+})
+
+// mp3 / wav / VN — auto-convert ho ke Ogg Opus ban jata hai
+await sock.sendMessage(jid, { sticker: { url: './cat.webp' }, sound: { url: './meow.mp3' } })
+
+// `audio` / `audioUrl` — purana path, koi check/convert nahi (audio/ogg; codecs=opus maan ke bhejta hai)
+await sock.sendMessage(jid, { sticker: { url: './cat.webp' }, audio: { url: './meow.ogg' } })
+await sock.sendMessage(jid, { sticker: { url: './cat.webp' }, audioUrl: 'https://example.com/meow.ogg' })
+```
+
+Baatein dhyan me rakhne wali:
+
+- **Koi bhi audio format chalega** — mp3, wav, aac, flac, amr, ya WhatsApp voice note (VN). Jo Ogg Opus ya
+  MP4/M4A nahi hai use **ffmpeg se automatically Ogg Opus me convert** kar diya jata hai (30 s par trim, mono 48 kHz,
+  32 kbps), phir bhejta hai. Iske liye ffmpeg chahiye (`ffmpeg-static` package ya system `ffmpeg`).
+- VN (voice note) already Ogg Opus hota hai, to wo bina conversion ke chala jata hai.
+- Input 25 MB tak padha jata hai; **final sound 1 MB aur 30 s ke andar** hona chahiye (convert hone ke baad check hota hai).
+- `sound` na do to sticker bilkul pehle jaisa jata hai — kuch nahi badalta.
+- Channels, status aur bots par sound sticker **allowed nahi** hai (`Boom` 400).
+- `audioEmoji` sticker ke `emojis` field me jata hai; `premium` field 0 set hota hai (jaisa WhatsApp bhejta hai).
+- Receive side par `normalizeMessageContent` field 134 ko khud unwrap kar deta hai, to aapko `stickerMessage` hi
+  milega — alag handling ki zaroorat nahi.
 
 ## 📨 Message operations
 
@@ -1763,7 +1861,7 @@ folder. Adapters without a middle level simply take the session in its place.
 
 
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### Database auth states
 
@@ -3375,7 +3473,7 @@ prefix or table suffix for the databases), so several bots can share one backend
 
 ### Store APIs
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### Store APIs at the package root
 
@@ -3421,7 +3519,7 @@ _Also published at [docs/wiki/store.md](../docs/wiki/store.md)_
 
 ### Socket methods
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### Account and chat methods
 
@@ -3457,7 +3555,7 @@ _Also published at [docs/wiki/socket-methods.md](../docs/wiki/socket-methods.md)
 
 ### Message content
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### New message content keys
 
@@ -3504,7 +3602,7 @@ _Also published at [docs/wiki/message-content.md](../docs/wiki/message-content.m
 
 ### MessageBuilder and AIRich
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### MessageBuilder / AIRich
 
@@ -3691,7 +3789,7 @@ _Also published at [docs/wiki/messagebuilder.md](../docs/wiki/messagebuilder.md)
 
 ### Native flow payloads
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### Direct Native Flow examples (without helper builders)
 
@@ -3807,7 +3905,7 @@ _Also published at [docs/wiki/native-flow.md](../docs/wiki/native-flow.md)_
 
 ### V2 interactive names
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### Elaina-derived interactive APIs (V2 naming)
 
@@ -3819,7 +3917,7 @@ _Also published at [docs/wiki/interactive-v2.md](../docs/wiki/interactive-v2.md)
 
 ### Newsletter and channels
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### Channel (newsletter) methods
 
@@ -4221,7 +4319,7 @@ _Also published at [docs/wiki/newsletter.md](../docs/wiki/newsletter.md)_
 
 ### Calls, queues and screen sharing
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### 🎧 Call queues, screen sharing and group calls
 
@@ -4332,7 +4430,7 @@ _Also published at [docs/wiki/calls.md](../docs/wiki/calls.md)_
 
 ### VoIP
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### Unified VoIP API
 
@@ -4425,7 +4523,7 @@ _Also published at [docs/wiki/voip.md](../docs/wiki/voip.md)_
 
 ### In-app HTML webview
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### In-app HTML webview (`webView`)
 
@@ -4478,7 +4576,7 @@ _Also published at [docs/wiki/webview.md](../docs/wiki/webview.md)_
 
 ### Account health signals
 
-[← back to the README](../../README.md)
+[← back to the README](../README.md)
 
 ### 🛡️ Account health signals
 
@@ -6317,7 +6415,7 @@ The helper is also available as a named package export where exported by the bar
 ### Main builder families
 
 - `Button` and `ButtonV2` — interactive native-flow buttons.
-- `AIRichCarousel` — carousel-style AI-rich sections. The Elaina name `Carousel` is **`CarouselV2`** in this package (the bare name `Carousel` is not exported); `CarouselV2`, `AIRichCarouselV2` and `MB.Carousel` are the same class. See [Elaina-derived names and the V2 aliases](../../elaina-interactive-apis-v2.md).
+- `AIRichCarousel` — carousel-style AI-rich sections. The Elaina name `Carousel` is **`CarouselV2`** in this package (the bare name `Carousel` is not exported); `CarouselV2`, `AIRichCarouselV2` and `MB.Carousel` are the same class. See [Elaina-derived names and the V2 aliases](../elaina-interactive-apis-v2.md).
 - `AIRich` — AI-rich response payloads and sections. It also offers `addHtmlCard`, `addSelectableText`, `addQuiz`, `addComparisonTable` and `addSports` (from elaina commit `f025122`); see the README for the arguments.
 - `Toolkit` — helper utilities exposed by the ported builder module.
 - `MessageBuilder` / `MB` — namespace-style access to the builder classes and registered helpers.
@@ -7426,7 +7524,7 @@ Tests remain under `src/__tests__/` and `test/`; dependency metadata and scripts
 - The Elaina name `Carousel` is `CarouselV2` here (same class as `AIRichCarousel` and `MB.Carousel`); the bare name `Carousel` stays unexported because it is already a message type.
 - `src/Voip/index.ts` exports the Elaina VoIP names `ActiveCall`, `VoipClient`, `AudioFeeder`, `VideoFeeder` and `VIDEO_FORMAT_I420` next to `MergedVoipClient` / `makeVoipClient`. The old `createVoipClient({ authDir })` factory remains unexported.
 
-See [Elaina-derived names and the V2 aliases](../../elaina-interactive-apis-v2.md) for the full list.
+See [Elaina-derived names and the V2 aliases](../elaina-interactive-apis-v2.md) for the full list.
 
 ### Elaina sync: commit f025122 to the 21-oct build
 
@@ -8967,7 +9065,7 @@ Copyright (c) 2026 Elaina Baileys contributors
 
 Derived from [@whiskeysockets/baileys](https://github.com/WhiskeySockets/Baileys) and
 [@rexxhayanasi/elaina-baileys](https://github.com/rexxzyid/Elaina-baileys), both MIT. Their notices are preserved as the
-licence requires. See [LICENSE](LICENSE).
+licence requires. See [LICENSE](../LICENSE).
 
 ### Firebase Data Connect (`useFirebaseDataConnectAuthState`)
 

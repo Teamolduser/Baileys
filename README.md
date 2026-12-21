@@ -115,10 +115,14 @@ Everything is TypeScript, ships with its own types, and is tested by `npm run te
   - [🔌 Connecting an account](#-connecting-an-account)
   - [💾 Sessions and auth state](#-sessions-and-auth-state)
     - [Picking an adapter](#picking-an-adapter)
+    - [PostgreSQL: which adapter](#postgresql-which-adapter)
+    - [TLS defaults per adapter](#tls-defaults-per-adapter)
     - [Sessions in one database](#sessions-in-one-database)
     - [Moving credentials to another backend](#moving-credentials-to-another-backend)
   - [📡 Handling events](#-handling-events)
   - [💬 Sending messages](#-sending-messages)
+    - [Albums, status mentions and scheduled messages](#albums-status-mentions-and-scheduled-messages)
+    - [Stickers with sound (audio stickers)](#stickers-with-sound-audio-stickers)
   - [👥 Groups](#-groups)
   - [🏘️ Communities](#-communities)
   - [💬 Chats](#-chats)
@@ -750,6 +754,100 @@ await sock.sendPresenceUpdate('composing', jid)                // composing | re
 const business = await sock.getBusinessProfile(jid)
 await sock.updateBusinessProfile({ description: 'We sell things' })
 ```
+
+### Albums, status mentions and scheduled messages
+
+**Album** — 2 ya usse zyada media ek saath, WhatsApp ek album bubble me dikhata hai:
+
+```ts
+await sock.sendMessage(jid, {
+	album: [
+		{ image: { url: './a.jpg' }, caption: 'first' },
+		{ video: { url: './b.mp4' } },
+		{ image: { url: './c.jpg' } }
+	]
+})
+```
+
+**Album / HD / poll child** — ek media ko kisi parent message ka child banao (`association` ya `albumParentKey`):
+
+```ts
+// album ka child
+await sock.sendMessage(jid, {
+	image: { url: './a.jpg' },
+	association: { type: 'MEDIA_ALBUM', parent: albumMessage }
+})
+
+// sirf parent key se
+await sock.sendMessage(jid, { image: { url: './a.jpg' }, albumParentKey: albumMessage.key })
+
+// HD copy (image ya video hi chalega)
+await sock.sendMessage(jid, { image: { url: './a.jpg' }, association: { type: 'HD', parent: albumMessage } })
+```
+
+Types: `MEDIA_ALBUM`, `HD` (`HD_IMAGE_DUAL_UPLOAD` / `HD_VIDEO_DUAL_UPLOAD`), `HD_VIDEO_DUAL_UPLOAD`,
+`HEVC_VIDEO_DUAL_UPLOAD`, `MEDIA_POLL`, `BOT_PLUGIN`, `EVENT_COVER_IMAGE`, `STATUS_POLL`. Galat content par
+(error 400): `HD` ko image/video, `*_VIDEO_DUAL_UPLOAD` ko video, `MEDIA_POLL` ko image chahiye. `association` aur
+`albumParentKey` dono ek saath dena error hai.
+
+**Status mentions** — `status@broadcast` post me logon/groups ko mention karo (max **5**):
+
+```ts
+await sock.sendMessage('status@broadcast', { text: 'launch day 🚀' }, {
+	statusJidList: ['919876543210@s.whatsapp.net'],
+	statusMentions: ['919876543210@s.whatsapp.net', '120363000000000000@g.us']
+})
+```
+
+Sirf `status@broadcast` par allowed hai; user/group JIDs ke alawa kuch bheja to 400.
+
+**Scheduled message** — future time ke liye schedule karo (`Date` ya unix seconds):
+
+```ts
+await sock.sendMessage(jid, { text: 'good morning ☀️' }, {
+	scheduledTimestamp: Math.floor(Date.now() / 1000) + 60   // 1 minute baad
+})
+
+await sock.sendMessage(jid, { text: 'later' }, { scheduledTimestamp: new Date(Date.now() + 3600_000) })
+```
+
+Sirf individual chat aur group me; past time, channel/status/broadcast par 400. Message reveal key ke saath
+encrypt hota hai aur `<meta type="scheduled_message">` node ke saath jata hai. Cancel karne ke liye
+`Extras/scheduled-message.ts` ka `buildUnscheduleProtocolMessage(key)` use karo.
+
+### Stickers with sound (audio stickers)
+
+Sticker ke saath chhota sound clip bhejo — WhatsApp use `audioStickerMessage` (field 134) me wrap karta hai, aur tap
+karne par sound bajta hai.
+
+```ts
+// `sound` — WA Web ke limits lagte hain: Ogg Opus ya MP4/M4A, max 1 MB, max 30 s
+await sock.sendMessage(jid, {
+	sticker: { url: './cat.webp' },
+	sound: { url: './meow.ogg' },
+	audioEmoji: '🐱'
+})
+
+// mp3 / wav / VN — auto-convert ho ke Ogg Opus ban jata hai
+await sock.sendMessage(jid, { sticker: { url: './cat.webp' }, sound: { url: './meow.mp3' } })
+
+// `audio` / `audioUrl` — purana path, koi check/convert nahi (audio/ogg; codecs=opus maan ke bhejta hai)
+await sock.sendMessage(jid, { sticker: { url: './cat.webp' }, audio: { url: './meow.ogg' } })
+await sock.sendMessage(jid, { sticker: { url: './cat.webp' }, audioUrl: 'https://example.com/meow.ogg' })
+```
+
+Baatein dhyan me rakhne wali:
+
+- **Koi bhi audio format chalega** — mp3, wav, aac, flac, amr, ya WhatsApp voice note (VN). Jo Ogg Opus ya
+  MP4/M4A nahi hai use **ffmpeg se automatically Ogg Opus me convert** kar diya jata hai (30 s par trim, mono 48 kHz,
+  32 kbps), phir bhejta hai. Iske liye ffmpeg chahiye (`ffmpeg-static` package ya system `ffmpeg`).
+- VN (voice note) already Ogg Opus hota hai, to wo bina conversion ke chala jata hai.
+- Input 25 MB tak padha jata hai; **final sound 1 MB aur 30 s ke andar** hona chahiye (convert hone ke baad check hota hai).
+- `sound` na do to sticker bilkul pehle jaisa jata hai — kuch nahi badalta.
+- Channels, status aur bots par sound sticker **allowed nahi** hai (`Boom` 400).
+- `audioEmoji` sticker ke `emojis` field me jata hai; `premium` field 0 set hota hai (jaisa WhatsApp bhejta hai).
+- Receive side par `normalizeMessageContent` field 134 ko khud unwrap kar deta hai, to aapko `stickerMessage` hi
+  milega — alag handling ki zaroorat nahi.
 
 ## 📨 Message operations
 
