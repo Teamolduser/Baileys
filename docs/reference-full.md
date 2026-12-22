@@ -51,7 +51,7 @@ This library is an unofficial, community-maintained fork and is in no way affili
 | 🤖 AI Rich | Experimental rich-response builder for text, code, tables, media, suggestions and other layouts. |
 | 📞 Voice and video calls | Audio, video and screen-share calls on sessions the bot already owns, with a playlist driving the call. |
 | 🗄️ Database sessions | Keeps the session in SQLite, PostgreSQL, MySQL, MongoDB, Redis or NekoDB instead of files. |
-| 📦 ESM | ESM-first package; needs Node.js 22 or newer. |
+| 📦 ESM | ESM-first package; needs Node.js 24 or newer. |
 
 ### 🗺️ What can it do?
 
@@ -6402,7 +6402,7 @@ Regenerate with `cd WAProto && sh GenerateStatics.sh`.
 
 ### Docs and engines
 
-`docs/id/` has the Indonesian translation of the core guides (English stays authoritative). `package.json` now declares `engines.node >= 22` (same check as `engine-requirements.js`).
+`docs/id/` has the Indonesian translation of the core guides (English stays authoritative). `package.json` now declares `engines.node >= 24` (same check as `engine-requirements.js`).
 
 ### Verification
 

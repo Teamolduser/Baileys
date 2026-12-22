@@ -74,17 +74,17 @@ npm install github:Teamolduser/khichdi
 ```
 
 > [!IMPORTANT]
-> **Node 22 or newer is required.** The SQLite auth state and the Framework store import `better-sqlite3 ^13`, which
-needs it. `npm run check:engine` enforces the floor from a single `engine-requirements.js`.
+> **Node 24 or newer is required.** The SQLite auth state and the Framework store import `better-sqlite3 ^13`, which runs
+on it. `npm run check:engine` enforces the floor from a single `engine-requirements.js`.
 
 The package is **ESM-only**. From CommonJS use `await import('@teamolduser/khichdi')`.
 
 Installing runs a Node and Yarn check first (`preinstall` → `engine-requirements.js`): below Node.js 24 it stops, and so does Yarn below 4.19.
 
-`better-sqlite3` — used by the SQLite auth state and the Framework store — declares `node >=22`. It stays a regular
+`better-sqlite3` — used by the SQLite auth state and the Framework store — stays a regular
 dependency on purpose: `src/Framework/Store/SQLiteStore.ts` and `src/Framework/StatsManager.ts` import it statically, so
-without it the package root cannot be imported at all (`ERR_MODULE_NOT_FOUND`). Node.js **22+ is therefore the real
-floor** for this package, even though the check only hard-fails below 20.
+without it the package root cannot be imported at all (`ERR_MODULE_NOT_FOUND`). Node.js **24+ is therefore the
+floor** for this package, and the check hard-fails below it.
 
 ## ✨ What is in the box
 
