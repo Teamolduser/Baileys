@@ -1,6 +1,6 @@
 Source repository: Teamolduser/khichdi
-Source branch: v1.3.0-beta.3
-Source commit: dcc3d97b8a872800f927e50775bbab370bdc7fa5
+Source branch: v1.3.0
+Source commit: 1c01112bda89d13d064120c55c03eefe353d1131
 Release workflow: Publish Release YARN
-Release run: https://github.com/Teamolduser/khichdi/actions/runs/50857885275
-Tarball: tarball/teamolduser-khichdi-1.3.0-beta.3.tgz
+Release run: https://github.com/Teamolduser/khichdi/actions/runs/51050939360
+Tarball: tarball/teamolduser-khichdi-1.3.0.tgz
