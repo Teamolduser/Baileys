@@ -21,7 +21,10 @@ The two are maintained side by side: a change to one should be made to the other
 | [In-app HTML webview](webview.md) | the `webView` payload and its options |
 | [Calls, queues and screen sharing](calls.md) | group calls, queue handling, screen sharing |
 | [Native flow payloads](native-flow.md) | raw native-flow examples, without the helper builders |
-| [V2 interactive names](interactive-v2.md) | the 222 `…V2` aliases and where they come from |
+| [Interactive APIs: V1, V2 and V3](interactive-versions.md) | which button/list/carousel name to import |
+| [V1 interactive API](interactive-v1.md) | the upstream `interactive-messages.ts` port, with the retired `buildButtonsMessage` |
+| [V2 interactive names](interactive-v2.md) | the `…V2` aliases and where they come from |
+| [V3 interactive names](interactive-v3.md) | the `…V3` aliases over V2 |
 | [Account health signals](account-health.md) | reachout timelock, new-chat caps, enforcement notices |
 | [Pairing code](pairing.md) | pairing-code flow, the ready queue, custom codes |
 | [AnchorGuard](anchor-guard.md) | anti-force-close guard: crash payloads, spam-add, every option |

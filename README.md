@@ -123,6 +123,8 @@ Everything is TypeScript, ships with its own types, and is tested by `npm run te
   - [💬 Sending messages](#-sending-messages)
     - [Albums, status mentions and scheduled messages](#albums-status-mentions-and-scheduled-messages)
     - [Stickers with sound (audio stickers)](#stickers-with-sound-audio-stickers)
+    - [V1, V2 and V3 interactive aliases](#v1-v2-and-v3-interactive-aliases)
+    - [Media sidecars (streaming, first frame, scans)](#media-sidecars-streaming-first-frame-scans)
   - [👥 Groups](#-groups)
   - [🏘️ Communities](#-communities)
   - [💬 Chats](#-chats)
@@ -848,6 +850,92 @@ Baatein dhyan me rakhne wali:
 - `audioEmoji` sticker ke `emojis` field me jata hai; `premium` field 0 set hota hai (jaisa WhatsApp bhejta hai).
 - Receive side par `normalizeMessageContent` field 134 ko khud unwrap kar deta hai, to aapko `stickerMessage` hi
   milega — alag handling ki zaroorat nahi.
+
+### V1, V2 and V3 interactive aliases
+
+Interactive, button, carousel, card, list, template and native-flow APIs exist in three versioned naming layers.
+Nothing is renamed or removed — the unversioned names keep working exactly as before.
+
+| Layer | File | What it is |
+|---|---|---|
+| **V1** | `src/Utils/interactive-messages-v1.ts` + `src/Extras/v1.ts` | WhiskeySockets/Baileys `Utils/interactive-messages.ts` ported 1:1; every export re-exported with a `V1` suffix |
+| **V2** | `src/Extras/v2.ts` | Elaina-derived aliases plus the button senders (`sendButtonsV2`, `sendInteractiveMessageV2`, `generateInteractiveButtonMessageV2` …) |
+| **V3** | `src/Extras/v3.ts` | every alias that already existed in V2, re-exported with a `V3` suffix |
+
+```ts
+import {
+	buildListMessageV1,        // upstream shape
+	buildListMessageV2,        // Elaina-shaped alias
+	buildListMessageV3,        // same function, V3 name
+	sendButtonsV2,
+	buildInteractiveMessageV1
+} from '@teamolduser/khichdi'
+```
+
+- **V1 is upstream, not Anya's older code.** It is a copy of the upstream file, so its behaviour matches upstream —
+  including `buildButtonsMessageV1`, which is a retired stub that throws `Boom 400` (`buttonsMessage` is no longer
+  sent; use `replyButtons` or native flow). The code is still there, it just refuses to build that message.
+- **V2 has two parts:** the Elaina-derived aliases that were already in `src/Extras/v2.ts`, and the button/list
+  sender aliases added later (`sendButtonsV2`, `generateTemplateMessageV2`, `buildButtonsMessageV2` …).
+- **V3 adds no behaviour.** It exists so a caller can pin the newest name; each V3 alias points at the same function
+  as its V2 alias.
+- `sendInteractiveMessageV2` is defined in the addon itself (`Addons/button-sender.ts`), so its V3 alias points there
+  rather than at `src/Extras/v2.ts`.
+- `src/Extras/native-flow-interactive.ts` is only a re-export of `Addons/native-flow-interactive.ts` (both files used
+  to carry the same 346 lines); the addon is the implementation, the `Extras/` path stays so existing imports work.
+
+### Media sidecars (streaming, first frame, scans)
+
+When you send media, `encryptedStream` now also produces the sidecars WhatsApp Web ships, so the receiver can start
+playing before the whole file has downloaded. Nothing to call — it happens inside `sendMessage`.
+
+| Media type | Sidecar | What it carries |
+|---|---|---|
+| `video`, `audio` | `streamingSidecar` | one 10-byte HMAC per 64 KiB slice, so the receiver verifies each slice as it arrives |
+| `sticker` | `firstFrameSidecar`, `firstFrameLength` | the encrypted first frame, so the sticker paints before the rest |
+| `image` | `scansSidecar`, `scanLengths` | one hash per progressive-JPEG scan, so a progressive photo fills in scan by scan |
+
+```ts
+import { encryptedStream } from '@teamolduser/khichdi'
+
+const out = await encryptedStream(buffer, 'video')
+console.log(out.streamingSidecar?.length)   // 10 bytes per 64 KiB slice
+```
+
+- All of it lives in `src/Utils/media-sidecar.ts` (`createStreamingSidecar`, `createFirstFrameSidecar`,
+  `createScansSidecar`); the builders are fed from `encryptedStream` and finalised before it returns.
+- `scansSidecar` only appears for **progressive** JPEGs — a baseline JPEG has a single scan, so there is nothing to
+  stream. `firstFrameSidecar` only appears when the sticker carries a readable first frame.
+- A file that does not parse (fake bytes, unsupported codec) simply yields no sidecar; sending is never blocked.
+- **Native flow names follow the official list.** `NATIVE_FLOW_NAMES` in `src/Extras/native-flow.ts` now also carries
+  `account_authentication_request`, `offer_payment_account` and `br_payment_state` (WA Business flows from
+  Elaina-baileys), so `getNativeFlowNameByButtonName` resolves them instead of letting the server reject the button
+  with 479.
+- **Safe payload inspection.** `src/Extras/payload-inspect.ts` walks a `WAMessage`/`proto.IMessage` and returns a copy
+  that is safe to log or hand to a model: media keys, hashes and tokens are redacted, JIDs and phone numbers masked,
+  URLs reduced to their host, byte arrays turned into `{ __type: 'bytes', length }`, and the walk is bounded (700 nodes,
+  depth 14, 1200 characters per string). Exports: `dissectPayload`, `collectPayloadTypes`, `collectPayloadText`,
+  `redactText`. Ported from Elaina-baileys (commit d48c58b).
+- **Runtimes without ICU.** `src/Extras/no-icu.ts` (`patchTextDecoderForNoIcu`) drops the `fatal` flag from
+  `TextDecoder` when Node was built without ICU (nodejs-mobile and some embedded builds), which otherwise throws while
+  decoding WhatsApp payloads. Ported from Elaina-baileys; it applies itself on import and does nothing when ICU exists.
+- **Bun is supported.** `src/Utils/http-request.ts` (`httpFetch`, `requestWithAgent`, `requestWithDispatcher`,
+  `getCustomGlobalDispatcher`) detects Bun and skips undici dispatchers there — pass a Node `agent` (for example
+  `HttpsProxyAgent`) as `fetchAgent` or `options.agent` when you need a proxy — and `useSqliteAuthStateBaileys` uses
+  Bun's built-in `bun:sqlite` instead of `better-sqlite3`, whose native addon cannot load on Bun. `src/Utils/headers.ts`
+  holds the shared `toHeaderRecord` / `headersForRedirect` helpers both paths use. Nothing changes on Node.
+- **Group retry state survives a reconnect.** Pass one shared object as `groupReconnectScope` and every
+  `MessageRetryManager` on that scope sees the same group messages, so a message sent by the socket that died is still
+  retried by the new one (upstream #3125):
+
+```ts
+const scope = {}   // keep this outside the socket, next to your auth state
+const manager = new MessageRetryManager(logger, 5, { groupReconnectScope: scope })
+manager.markGroupMessageRevoked(groupJid, messageId)   // a late send from the old socket is not retried
+```
+- **Poll add-option deltas are never coalesced.** While the event buffer is filling, each `messages.update` carrying
+  `pollAddOption` is kept in order and prepended to the consolidated batch (upstream #3226); a buffered
+  `messages.delete` for that poll drops the pending additions instead of delivering them.
 
 ## 📨 Message operations
 
@@ -3550,6 +3638,10 @@ await sock.resetGroupSenderKey(groupJid)                                        
 await sock.groupQuery(jid, 'get', [{ tag: 'query', attrs: { request: 'interactive' } }])   // raw w:g2 IQ, + communityQuery
 await sock.executeWMexQuery({ newsletter_id: jid }, queryId, 'xwa2_newsletter_admin')       // raw WMex query
 ```
+
+Under an Android identity (`Browsers.android(...)`) WhatsApp answers `w:mex` with Argo binary instead of JSON;
+`src/Socket/mex-argo.ts` decodes that (`decodeMexArgo`, `isBinaryArgoPayload`), and `executeWMexQuery` rejects an Argo
+reply that carries no GraphQL data envelope or an unexplained field failure with `Boom 502`.
 
 _Also published at [docs/wiki/socket-methods.md](docs/wiki/socket-methods.md)_
 
